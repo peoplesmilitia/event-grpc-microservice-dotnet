@@ -93,8 +93,8 @@ Two things follow from that:
 
 | Student | Service | Auth Type | Server folder |
 |---------|---------|-----------|---------------|
-| [Name] | CourseService | Custom policy (CourseAdmin) | `Services/Course/` |
-| [Name] | StudentRecordService | Custom policy (RecordsAccess) | `Services/StudentRecord/` |
+| Mark | CourseService | Custom policy (CourseAdmin) | `Services/Course/` |
+| Joao | StudentRecordService | Custom policy (RecordsAccess) | `Services/StudentRecord/` |
 | [Name] | LibraryService | Custom policy (LibraryStaff) | `Services/Library/` |
 | [Name] | EventService | Custom policy (EventOrganizer) | `Services/Event/` |
 | [Name] | FacilityService | Custom policy (FacilityManager) | `Services/Facility/` |
@@ -128,8 +128,8 @@ SecureServices/
 
 | Service | Owner | Auth Policy | Status |
 |---------|-------|-------------|--------|
-| CourseService | Team member 1 | Custom policy (CourseAdmin) | TODO |
-| StudentRecordService | Team member 2 | Custom policy (RecordsAccess) | TODO |
+| CourseService | Mark | Custom policy (CourseAdmin) | TODO |
+| StudentRecordService | Joao | Custom policy (RecordsAccess) | TODO |
 | LibraryService | Team member 3 | Custom policy (LibraryStaff) | TODO |
 | EventService | Team member 4 | Custom policy (EventOrganizer) | TODO |
 | FacilityService | Team member 5 | Custom policy (FacilityManager) | TODO |
