@@ -1,0 +1,41 @@
+// event.proto: the Event feature. EventService has one unary RPC (GetEvent) and one
+// server-streaming RPC (StreamEvents). One .proto per feature, one owner per file.
+
+syntax = "proto3";
+
+option csharp_namespace = "SecureServices.Shared.Protos";
+
+package campushub;
+
+// Team member 4: EventService
+// Custom policy authorization: "EventOrganizer" policy (handler = TODO stub)
+// Manages campus events and registrations.
+
+service EventService {
+  // Unary: Get a single event by ID
+  rpc GetEvent (GetEventRequest) returns (EventResponse);
+
+  // Server streaming: Stream upcoming events
+  rpc StreamEvents (StreamEventsRequest) returns (stream EventResponse);
+}
+
+message GetEventRequest {
+  int32 id = 1;
+}
+
+message StreamEventsRequest {
+  string category = 1;
+}
+
+message EventResponse {
+  int32 id = 1;
+  string title = 2;
+  string description = 3;
+  string location = 4;
+  string category = 5;
+  string organizer_id = 6;
+  string starts_at = 7;
+  string ends_at = 8;
+  int32 capacity = 9;
+  int32 registered_count = 10;
+}

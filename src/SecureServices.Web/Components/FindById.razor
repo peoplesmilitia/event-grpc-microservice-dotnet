@@ -1,0 +1,64 @@
+@* Pre-built (Lab 2, rubric rows B2 and C2). Do not edit: you do not write this component.
+   It asks your service for one record by Id through the unary RPC your list page passes in,
+   then shows every field of the record, or the status code and message your server sent.
+   A date your server sends with ToString("O") is shown short, as yyyy-MM-dd HH:mm.
+   Your instructor uses it to open a record by Id and to try an Id that does not exist. *@
+@using System.Globalization
+@using Google.Protobuf
+
+<section class="find-by-id">
+    <h2>Find by Id</h2>
+    <label for="find-id">Id</label>
+    <input id="find-id" type="number" @bind="_id" />
+    <button type="button" @onclick="FindAsync">Find</button>
+
+    @if (ErrorMessage is not null)
+    {
+        <p class="text-danger">@ErrorMessage</p>
+    }
+    else if (_record is not null)
+    {
+        <table>
+            <tbody>
+                @foreach (var field in _record.Descriptor.Fields.InFieldNumberOrder())
+                {
+                    <tr><th>@field.Name</th><td>@Show(field.Accessor.GetValue(_record))</td></tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@code {
+    /// <summary>Calls the unary RPC for one Id, for example GetCourseAsync.</summary>
+    [Parameter, EditorRequired] public Func<int, Task<IMessage>> Lookup { get; set; } = default!;
+
+    private int _id;
+    private IMessage? _record;
+    private string? ErrorMessage { get; set; }
+
+    /// <summary>A round-trip ("O") date string shows as yyyy-MM-dd HH:mm; any other value as is.</summary>
+    private static object? Show(object? value)
+    {
+        if (value is string text
+            && DateTime.TryParseExact(text, "O", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var when))
+        {
+            return when.ToString("yyyy-MM-dd HH:mm");
+        }
+        return value;
+    }
+
+    private async Task FindAsync()
+    {
+        _record = null;
+        ErrorMessage = null;
+        try
+        {
+            _record = await Lookup(_id);
+        }
+        catch (Grpc.Core.RpcException ex)
+        {
+            ErrorMessage = $"{ex.StatusCode}: {ex.Status.Detail}";
+        }
+    }
+}

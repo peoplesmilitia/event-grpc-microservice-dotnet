@@ -1,0 +1,30 @@
+using Grpc.Core;
+using Microsoft.AspNetCore.Authorization;
+using SecureServices.GrpcServer.Data;
+using SecureServices.Shared.Protos;
+
+namespace SecureServices.GrpcServer.Services.Facility;
+
+/// <summary>
+/// Team member 5: FacilityService -- manages campus room bookings and facilities.
+/// Authorization: custom "FacilityManager" policy. Your handler checks the "facilities:manage" permission.
+///
+/// TODO: Override both RPC methods. Requirements: Steps 3 and 5 on your service page (Lab-02-Service-Facility.md).
+/// </summary>
+// TODO: Add your [Authorize] policy attribute here. Requirements: Step 4 on your service page (Lab-02-Service-Facility.md).
+public class FacilityGrpcService : FacilityService.FacilityServiceBase
+{
+    private readonly FacilityRepository _repository;
+
+    // Pre-built on purpose, do not change: every test creates this service with
+    // new FacilityGrpcService(new FacilityRepository()), and all five services' tests compile as
+    // one project, so a missing or changed constructor stops every team member's tests.
+    public FacilityGrpcService(FacilityRepository repository)
+    {
+        _repository = repository;
+    }
+
+    // TODO: Implement GetFacility. Requirements: Step 3 on your service page (Lab-02-Service-Facility.md).
+
+    // TODO: Implement StreamFacilities. Requirements: Step 5 on your service page (Lab-02-Service-Facility.md).
+}

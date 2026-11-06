@@ -1,0 +1,30 @@
+using Grpc.Core;
+using Microsoft.AspNetCore.Authorization;
+using SecureServices.GrpcServer.Data;
+using SecureServices.Shared.Protos;
+
+namespace SecureServices.GrpcServer.Services.StudentRecord;
+
+/// <summary>
+/// Team member 2: StudentRecordService -- manages enrollment records and grades.
+/// Authorization: Custom "RecordsAccess" policy (handler in Authorization/RecordsAccessHandler.cs).
+///
+/// TODO: Override both RPC methods. Requirements: Steps 3 and 5 on your service page (Lab-02-Service-Student-Record.md).
+/// </summary>
+// TODO: Add your [Authorize] policy attribute here. Requirements: Step 4 on your service page (Lab-02-Service-Student-Record.md).
+public class StudentRecordGrpcService : StudentRecordService.StudentRecordServiceBase
+{
+    private readonly StudentRecordRepository _repository;
+
+    // Pre-built on purpose, do not change: every test creates this service with
+    // new StudentRecordGrpcService(new StudentRecordRepository()), and all five services' tests compile as
+    // one project, so a missing or changed constructor stops every team member's tests.
+    public StudentRecordGrpcService(StudentRecordRepository repository)
+    {
+        _repository = repository;
+    }
+
+    // TODO: Implement GetStudentRecord. Requirements: Step 3 on your service page (Lab-02-Service-Student-Record.md).
+
+    // TODO: Implement StreamStudentRecords. Requirements: Step 5 on your service page (Lab-02-Service-Student-Record.md).
+}

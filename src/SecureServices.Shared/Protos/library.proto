@@ -1,0 +1,46 @@
+// library.proto: the Library feature. LibraryService has one unary RPC (GetBook) and one
+// server-streaming RPC (StreamBooks). One .proto per feature, one owner per file.
+
+syntax = "proto3";
+
+option csharp_namespace = "SecureServices.Shared.Protos";
+
+package campushub;
+
+// Team member 3: LibraryService
+// Custom policy authorization: "LibraryStaff" policy (handler = TODO stub)
+// Manages the campus library book catalog and checkouts.
+
+service LibraryService {
+  // Unary: Get a single book by ID
+  rpc GetBook (GetBookRequest) returns (BookResponse);
+
+  // Server streaming: Stream available books (e.g., for catalog browsing)
+  rpc StreamBooks (StreamBooksRequest) returns (stream BookResponse);
+}
+
+message GetBookRequest {
+  int32 id = 1;
+}
+
+message StreamBooksRequest {
+  string category = 1;
+}
+
+message BookResponse {
+  int32 id = 1;
+  string isbn = 2;
+  string title = 3;
+  string author = 4;
+  string category = 5;
+  int32 total_copies = 6;
+  int32 available_copies = 7;
+  BookStatus status = 8;
+}
+
+enum BookStatus {
+  BOOK_STATUS_UNSPECIFIED = 0;
+  BOOK_STATUS_AVAILABLE = 1;
+  BOOK_STATUS_CHECKED_OUT = 2;
+  BOOK_STATUS_RESERVED = 3;
+}

@@ -1,0 +1,38 @@
+// course.proto: the Course feature. CourseService has one unary RPC (GetCourse) and one
+// server-streaming RPC (StreamCourses). One .proto per feature, one owner per file.
+
+syntax = "proto3";
+
+option csharp_namespace = "SecureServices.Shared.Protos";
+
+package campushub;
+
+// Team member 1: CourseService
+// Custom policy authorization: "CourseAdmin" policy (handler = TODO stub)
+// Manages the course catalog for the campus hub.
+
+service CourseService {
+  // Unary: Get a single course by ID
+  rpc GetCourse (GetCourseRequest) returns (CourseResponse);
+
+  // Server streaming: Stream all courses (e.g., for catalog browsing)
+  rpc StreamCourses (StreamCoursesRequest) returns (stream CourseResponse);
+}
+
+message GetCourseRequest {
+  int32 id = 1;
+}
+
+message StreamCoursesRequest {
+  string department = 1;
+}
+
+message CourseResponse {
+  int32 id = 1;
+  string code = 2;
+  string title = 3;
+  string description = 4;
+  string department = 5;
+  int32 credits = 6;
+  int32 max_enrollment = 7;
+}

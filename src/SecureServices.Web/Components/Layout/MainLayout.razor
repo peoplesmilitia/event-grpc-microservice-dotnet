@@ -1,0 +1,39 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row">
+            <AuthorizeView>
+                <Authorized>
+                    <span>Hello, @context.User.Identity?.Name</span>
+                    <a href="/logout">Log out</a>
+                </Authorized>
+                <NotAuthorized>
+                    <a href="/login">Log in</a>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+
+        <article class="content px-4">
+            @* Pre-built. Do not edit. If one page throws (for example, its gRPC client is not
+               registered yet), only that page shows the message below. The rest of the app keeps working.
+               The @key gives each address its own boundary, so the next page starts clean. *@
+            <ErrorBoundary @key="Navigation.Uri">
+                <ChildContent>
+                    @Body
+                </ChildContent>
+                <ErrorContent Context="ex">
+                    <div class="text-danger" role="alert">
+                        <p>This page could not load: @ex.Message</p>
+                        <p>If the message says No service for type …, check your gRPC client line in the Web Program.cs (Step 6). The other pages still work.</p>
+                    </div>
+                </ErrorContent>
+            </ErrorBoundary>
+        </article>
+    </main>
+</div>

@@ -1,0 +1,16 @@
+@* Pre-built (Lab 2, rubric rows B2 and C2). Do not edit: you do not write this component.
+   It opens one record by Id through your GetFacility RPC, using the shared FindById box.
+   It needs your gRPC client registration in the Web Program.cs (Step 6). Until then, only this
+   page shows an error (see MainLayout.razor). *@
+@using SecureServices.Shared.Protos
+@inject IServiceProvider Services
+
+<FindById Lookup="@(async id => (Google.Protobuf.IMessage)await FacilityClient.GetFacilityAsync(new GetFacilityRequest { Id = id }))" />
+
+@code {
+    private FacilityService.FacilityServiceClient FacilityClient = default!;
+
+    // Looked up here, not with @inject: a missing registration then fails this page only.
+    protected override void OnInitialized() =>
+        FacilityClient = Services.GetRequiredService<FacilityService.FacilityServiceClient>();
+}
