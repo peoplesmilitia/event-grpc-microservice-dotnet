@@ -95,9 +95,9 @@ Two things follow from that:
 |---------|---------|-----------|---------------|
 | Mark | CourseService | Custom policy (CourseAdmin) | `Services/Course/` |
 | Joao | StudentRecordService | Custom policy (RecordsAccess) | `Services/StudentRecord/` |
-| [Name] | LibraryService | Custom policy (LibraryStaff) | `Services/Library/` |
-| [Name] | EventService | Custom policy (EventOrganizer) | `Services/Event/` |
-| [Name] | FacilityService | Custom policy (FacilityManager) | `Services/Facility/` |
+| Rafi | LibraryService | Custom policy (LibraryStaff) | `Services/Library/` |
+| Aviral | EventService | Custom policy (EventOrganizer) | `Services/Event/` |
+| Aaron | FacilityService | Custom policy (FacilityManager) | `Services/Facility/` |
 
 Each service folder also holds a `README.md` for your architecture notes, for example
 `src/SecureServices.GrpcServer/Services/Course/README.md`. It is written by that service's owner
@@ -130,9 +130,9 @@ SecureServices/
 |---------|-------|-------------|--------|
 | CourseService | Mark | Custom policy (CourseAdmin) | TODO |
 | StudentRecordService | Joao | Custom policy (RecordsAccess) | TODO |
-| LibraryService | Team member 3 | Custom policy (LibraryStaff) | TODO |
-| EventService | Team member 4 | Custom policy (EventOrganizer) | TODO |
-| FacilityService | Team member 5 | Custom policy (FacilityManager) | TODO |
+| LibraryService | Rafi | Custom policy (LibraryStaff) | TODO |
+| EventService | Aviral | Custom policy (EventOrganizer) | TODO |
+| FacilityService | Aaron | Custom policy (FacilityManager) | TODO |
 
 ### Data
 
