@@ -111,10 +111,12 @@ app.UseAuthorization();
 // [Library] end of slot
 
 // [Event] slot: your MapGrpcService line (Step 3)
+app.MapGrpcService<EventGrpcService>();
 // [Event] end of slot
 
 // [Facility] slot: your MapGrpcService line (Step 3)
 // [Facility] end of slot
+
 app.Run();
 
 // Make Program class accessible for integration tests
