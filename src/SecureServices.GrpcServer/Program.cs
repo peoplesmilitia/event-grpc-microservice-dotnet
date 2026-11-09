@@ -115,6 +115,7 @@ app.UseAuthorization();
 
 // [Facility] slot: your MapGrpcService line (Step 3)
 // [Facility] end of slot
+app.MapGrpcService<FacilityGrpcService>();
 app.Run();
 
 // Make Program class accessible for integration tests
