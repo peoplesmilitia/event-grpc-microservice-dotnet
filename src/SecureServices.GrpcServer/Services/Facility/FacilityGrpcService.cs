@@ -61,6 +61,20 @@ public class FacilityGrpcService : FacilityService.FacilityServiceBase
         var facilities = _repository.Facilities
         .Where(f => string.IsNullOrEmpty(request.Building) || f.Building.Contains(request.Building))
         .ToList();
+        
+        try {
+            for (int i = 0; i < facilities.Count; i++)
+			{
+				var facility = facilities[i];
+				await responseStream.WriteAsync(ToMessage(facility));
+				if (i < facilities.Count - 1)
+				{
+					await Task.Delay(1000, context.CancellationToken);
+				}
+			}
+		}
+        catch (OperationCanceledException) {
 
+        }
 	}
 }
