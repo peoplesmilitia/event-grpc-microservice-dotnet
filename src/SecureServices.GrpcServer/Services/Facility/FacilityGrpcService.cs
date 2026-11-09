@@ -37,8 +37,6 @@ public class FacilityGrpcService : FacilityService.FacilityServiceBase
         return Task.FromResult(ToMessage(facility));
 
     }
-
-    // TODO: Implement StreamFacilities. Requirements: Step 5 on your service page (Lab-02-Service-Facility.md).
     private static FacilityResponse ToMessage(Entities.Facility f) => new FacilityResponse
     {
 		Id = f.Id,
@@ -56,4 +54,13 @@ public class FacilityGrpcService : FacilityService.FacilityServiceBase
 		},
         IsAvailable = f.IsAvailable
     };
+
+    // TODO: Implement StreamFacilities. Requirements: Step 5 on your service page (Lab-02-Service-Facility.md).
+    public override async Task StreamFacilities(StreamFacilitiesRequest request, IServerStreamWriter<FacilityResponse> responseStream, ServerCallContext context)
+    {
+        var facilities = _repository.Facilities
+        .Where(f => string.IsNullOrEmpty(request.Building) || f.Building.Contains(request.Building))
+        .ToList();
+
+	}
 }
