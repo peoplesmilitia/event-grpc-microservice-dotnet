@@ -2,6 +2,7 @@ using Grpc.Core;
 using Microsoft.AspNetCore.Authorization;
 using SecureServices.GrpcServer.Data;
 using SecureServices.Shared.Protos;
+using System.Runtime.CompilerServices;
 
 namespace SecureServices.GrpcServer.Services.Facility;
 
@@ -25,6 +26,18 @@ public class FacilityGrpcService : FacilityService.FacilityServiceBase
     }
 
     // TODO: Implement GetFacility. Requirements: Step 3 on your service page (Lab-02-Service-Facility.md).
+    public override Task<FacilityResponse> GetFacility(GetFacilityRequest request, ServerCallContext context)
+	{
+		var facility = _repository.Facilities.FirstOrDefault(f => f.Id == request.Id);
+        if (facility == null)
+		{
+			throw new RpcException(new Status(StatusCode.NotFound, $"Facility with ID {request.Id} not found."));
+		}
+		return Task.FromResult(ToMessage(facility));
 
-    // TODO: Implement StreamFacilities. Requirements: Step 5 on your service page (Lab-02-Service-Facility.md).
+	}
+
+	// TODO: Implement StreamFacilities. Requirements: Step 5 on your service page (Lab-02-Service-Facility.md).
+
+    
 }
