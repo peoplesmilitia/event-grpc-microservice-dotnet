@@ -111,6 +111,7 @@ void ConfigureGrpcClient<TClient>(IServiceCollection services)
 // [Event] end of slot
 
 // [Facility] slot: your gRPC client registration (Step 6)
+FacilityService.FacilityServiceClient facilityClient = null;
 // [Facility] end of slot
 var app = builder.Build();
 
