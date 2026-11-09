@@ -13,6 +13,7 @@ namespace SecureServices.GrpcServer.Services.Facility;
 /// TODO: Override both RPC methods. Requirements: Steps 3 and 5 on your service page (Lab-02-Service-Facility.md).
 /// </summary>
 // TODO: Add your [Authorize] policy attribute here. Requirements: Step 4 on your service page (Lab-02-Service-Facility.md).
+[Authorize(Policy = "FacilityManager")]
 public class FacilityGrpcService : FacilityService.FacilityServiceBase
 {
     private readonly FacilityRepository _repository;
