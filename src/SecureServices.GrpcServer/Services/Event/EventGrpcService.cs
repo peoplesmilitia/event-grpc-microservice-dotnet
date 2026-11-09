@@ -25,6 +25,37 @@ public class EventGrpcService : EventService.EventServiceBase
     }
 
     // TODO: Implement GetEvent. Requirements: Step 3 on your service page (Lab-02-Service-Event.md).
+    public override Task<EventResponse> GetEvent(GetEventRequest request, ServerCallContext context)
+    {
+        if (request.Id <= 0)
+        {
+            throw new RpcException(new Status(StatusCode.NotFound, $"Event with ID {request.Id} not found."));
+        }
+
+        var item = _repository.Events.FirstOrDefault(e => e.Id == request.Id);
+
+        if (item is null)
+        {
+            throw new RpcException(new Status(StatusCode.NotFound, $"Event with ID {request.Id} not found."));
+        }
+
+        return Task.FromResult(ToMessage(item));
+    }
+
+    private static EventResponse ToMessage(Entities.Event item)
+    {
+        return new EventResponse
+        {
+            Id = item.Id,
+            Title = item.Title,
+            Location = item.Location,
+            Category = item.Category,
+            Capacity = item.Capacity,
+            RegisteredCount = item.RegisteredCount,
+            StartsAt = item.StartsAt.ToString("O"),
+            EndsAt = item.EndsAt.ToString("O")
+        };
+    }
 
     // TODO: Implement StreamEvents. Requirements: Step 5 on your service page (Lab-02-Service-Event.md).
 }
