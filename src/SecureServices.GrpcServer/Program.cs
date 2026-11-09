@@ -85,6 +85,9 @@ builder.Services.AddAuthorization();
 // [Event] end of slot
 
 // [Facility] slot: your policy and handler registration (Step 4)
+builder.Services.AddAuthorizationBuilder()
+	.AddPolicy("FacilityManager", policy =>
+		policy.Requirements.Add(new FacilityManagerRequirement()));
 
 builder.Services.AddSingleton<IAuthorizationHandler, FacilityManagerHandler>();
 // [Facility] end of slot
