@@ -27,17 +27,32 @@ public class FacilityGrpcService : FacilityService.FacilityServiceBase
 
     // TODO: Implement GetFacility. Requirements: Step 3 on your service page (Lab-02-Service-Facility.md).
     public override Task<FacilityResponse> GetFacility(GetFacilityRequest request, ServerCallContext context)
-	{
-		var facility = _repository.Facilities.FirstOrDefault(f => f.Id == request.Id);
+    {
+        var facility = _repository.Facilities.FirstOrDefault(f => f.Id == request.Id);
         if (facility == null)
-		{
-			throw new RpcException(new Status(StatusCode.NotFound, $"Facility with ID {request.Id} not found."));
-		}
-		return Task.FromResult(ToMessage(facility));
+        {
+            throw new RpcException(new Status(StatusCode.NotFound, $"Facility with ID {request.Id} not found."));
+        }
+        return Task.FromResult(ToMessage(facility));
 
-	}
+    }
 
-	// TODO: Implement StreamFacilities. Requirements: Step 5 on your service page (Lab-02-Service-Facility.md).
-
-    
+    // TODO: Implement StreamFacilities. Requirements: Step 5 on your service page (Lab-02-Service-Facility.md).
+    private static FacilityResponse ToMessage(Entities.Facility f) => new FacilityResponse
+    {
+		Id = f.Id,
+		Name = f.Name,
+		Building = f.Building,
+		RoomNumber = f.RoomNumber,
+		Capacity = f.Capacity,
+		Type = f.Type switch
+        {
+            Entities.FacilityType.Classroom => FacilityType.Classroom,
+			Entities.FacilityType.Lab => FacilityType.Lab,
+			Entities.FacilityType.MeetingRoom => FacilityType.MeetingRoom,
+			Entities.FacilityType.Auditorium => FacilityType.Auditorium,
+            _ => FacilityType.Unspecified
+		},
+        IsAvailable = f.IsAvailable
+    };
 }
