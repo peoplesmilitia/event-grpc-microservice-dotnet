@@ -2,7 +2,7 @@
 @page "/facilities"
 @using Grpc.Core
 @using SecureServices.Shared.Protos
-@using SecureServices.Web.Services
+@inject FacilityService.FacilityServiceClient Client
 
 <h1>Facility Booking</h1>
 <p><em>This page consumes the FacilityService gRPC unary RPC.</em></p>
@@ -16,7 +16,7 @@
 }
 else if (error is not null)
 {
-    <p class="text-danger">Error loading facilities: @error.Message</p>
+    <p class="text-danger">Error loading facilities: @error</p>
 }
 else if (facilities.Count == 0)
 {
@@ -57,22 +57,30 @@ else
 	private bool loading = true;
 	private string? error;
 
-	protected override async Task OnInitialized()
-	{
-		try
-		{
-			for (int id = 1; id <=7; id++)
-			{
-				facilities.Add(await Client.GetFacilityAsync(new FacilityRequest { Id = id }));
-			}
-		}
-		catch (RpcException ex)
-		{
-			error = FacilityMessages.For(ex);
-		}
-		finally
-		{
-			loading = false;
-		}
-	}
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            for (int id = 1; id <= 7; id++)
+            {
+                facilities.Add(await Client.GetFacilityAsync(new GetFacilityRequest { Id = id }));
+            }
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated)
+        {
+            error = "You are not signed in, or your sign-in has expired.";
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.PermissionDenied)
+        {
+            error = "You do not have access to facilities.";
+        }
+        catch (RpcException ex)
+        {
+            error = string.IsNullOrEmpty(ex.Status.Detail) ? ex.Message : ex.Status.Detail;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
 }
