@@ -15,6 +15,20 @@
 <button class="btn btn-primary" @onclick="StartAsync" disabled="@streaming">Start</button>"
 <button class="btn btn-secondary" @onclick="Stop" disabled="@(!streaming)">Stop</button>
 
+@if (streaming)
+{
+    <p>Streaming facilities for building: @building</p>
+}
+@if (error is not null)
+{
+    <p class="text-danger">@error</p>
+}
+else if (facilities.Count == 0)
+{
+	<p>No facilities match that building.</p>
+}
+
+
 @code {
     // TODO: Implement the stream page. Requirements: Step 7 on your service page (Lab-02-Service-Facility.md).
 
