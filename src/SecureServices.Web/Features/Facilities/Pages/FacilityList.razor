@@ -20,6 +20,32 @@ else if (facilities.Count == 0)
 {
     <p>No facilities available.</p>
 }
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+				<th>Name</th>
+				<th>Building</th>
+				<th>Room</th>
+				<th>Capacity</th>
+				<th>Available</th>
+            </tr>
+        </thead>
+        <tbody>
+			@foreach (var f in facilities)
+			{
+				<tr>
+					<td>@f.Name</td>
+					<td>@f.Building</td>
+					<td>@f.Room</td>
+					<td>@f.Capacity</td>
+					<td>@(f.Available ? "Yes" : "No")</td>
+				</tr>
+			}
+        </tbody>
+    </table>
+}
 
 @code {
     // TODO: Implement the list page. Requirements: Step 6 on your service page (Lab-02-Service-Facility.md).
