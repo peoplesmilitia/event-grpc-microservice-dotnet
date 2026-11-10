@@ -1,13 +1,19 @@
+@attribute [Authorize]
 @page "/facility-stream"
 @using Grpc.Core
 @implements IDisposable
+@using SecureServices.Shared.Protos
 
 <h1>Facility Stream</h1>
 <p><em>This page consumes the FacilityService server streaming RPC.</em></p>
 
-<div class="todo-stub">
-    <p>TODO: Build this page. Requirements: Step 7 on your service page (Lab-02-Service-Facility.md).</p>
+<div class="mb-3">
+    <label for="building" class="form-label">Building</label>
+    <input id="building" class="form-control" />
 </div>
+
+<button class="btn btn-primary" @onclick="StartAsync" disabled="@streaming">Start</button>"
+<button class="btn btn-secondary" @onclick="Stop" disabled="@(!streaming)">Stop</button>
 
 @code {
     // TODO: Implement the stream page. Requirements: Step 7 on your service page (Lab-02-Service-Facility.md).
