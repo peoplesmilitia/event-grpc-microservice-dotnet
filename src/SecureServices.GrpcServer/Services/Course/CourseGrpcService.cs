@@ -38,10 +38,8 @@ public class CourseGrpcService : CourseService.CourseServiceBase
         {
             throw new RpcException(new Status(StatusCode.NotFound, "Course not found!"));
         }
-        else
-        {
-            return Task.FromResult(ToMessage(result));
-        }
+        
+        return Task.FromResult(ToMessage(result));
     }
 
     private static CourseResponse ToMessage(Entities.Course course)
