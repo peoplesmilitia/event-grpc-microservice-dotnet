@@ -102,6 +102,7 @@ app.UseAuthorization();
 // Write your line INSIDE your own slot only.
 // -----------------------------------------------------------------
 // [Course] slot: your MapGrpcService line (Step 3)
+app.MapGrpcService<CourseGrpcService>();
 // [Course] end of slot
 
 // [Student Record] slot: your MapGrpcService line (Step 3)
