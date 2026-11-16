@@ -32,7 +32,7 @@ public class CourseGrpcService : CourseService.CourseServiceBase
     {
         var result = _repository.Courses.FirstOrDefault(c =>  c.Id == request.Id);
 
-        if (result == null || result.Id < 0)
+        if (result == null || result.Id <= 0)
         {
             throw new RpcException(new Status(StatusCode.NotFound, "Course not found!"));
         }
