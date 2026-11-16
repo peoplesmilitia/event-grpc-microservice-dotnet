@@ -1,10 +1,7 @@
-using BYSResults;
 using Grpc.Core;
 using Microsoft.AspNetCore.Authorization;
 using SecureServices.GrpcServer.Data;
-using SecureServices.GrpcServer.Entities;
 using SecureServices.Shared.Protos;
-using static Google.Protobuf.Collections.MapField<TKey, TValue>;
 
 namespace SecureServices.GrpcServer.Services.Course;
 
