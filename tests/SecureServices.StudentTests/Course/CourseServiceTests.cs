@@ -2,10 +2,6 @@
 using SecureServices.Shared.Protos;
 using SecureServices.Tests;
 using Grpc.Core;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 
 namespace SecureServices.StudentTests.Course
 {
