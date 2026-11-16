@@ -1,6 +1,7 @@
 using Grpc.Core;
 using Microsoft.AspNetCore.Authorization;
 using SecureServices.GrpcServer.Data;
+using SecureServices.GrpcServer.Entities;
 using SecureServices.Shared.Protos;
 
 namespace SecureServices.GrpcServer.Services.Course;
@@ -25,6 +26,29 @@ public class CourseGrpcService : CourseService.CourseServiceBase
     }
 
     // TODO: Implement GetCourse. Requirements: Step 3 on your service page (Lab-02-Service-Course.md).
+    public override Task<CourseResponse> GetCourse(
+        GetCourseRequest request, ServerCallContext context    
+    )
+    {
+        var result = _repository.Courses.FirstOrDefault(c =>  c.Id == request.Id);
+
+        if (result == null || result.Id < 0)
+        {
+            throw new RpcException(new Status(StatusCode.NotFound, "Course not found!"));
+        }
+        else
+        {
+            return Task.FromResult( new CourseResponse { 
+                Id = result.Id,
+                Code = result.Code,
+                Title = result.Title,
+                Description = result.Description,
+                Department = result.Department,
+                Credits = result.Credits,
+                MaxEnrollment = result.MaxEnrollment,
+            });
+        }
+    }
 
     // TODO: Implement StreamCourses. Requirements: Step 5 on your service page (Lab-02-Service-Course.md).
 }
