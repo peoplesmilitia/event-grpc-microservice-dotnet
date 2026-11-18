@@ -13,6 +13,7 @@ namespace SecureServices.GrpcServer.Services.StudentRecord;
 /// TODO: Override both RPC methods. Requirements: Steps 3 and 5 on your service page (Lab-02-Service-Student-Record.md).
 /// </summary>
 // TODO: Add your [Authorize] policy attribute here. Requirements: Step 4 on your service page (Lab-02-Service-Student-Record.md).
+[Authorize(Policy = "RecordAccess")]
 public class StudentRecordGrpcService : StudentRecordService.StudentRecordServiceBase
 {
     private readonly StudentRecordRepository _repository;
