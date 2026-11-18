@@ -1,6 +1,7 @@
 using Grpc.Core;
 using Microsoft.AspNetCore.Authorization;
 using SecureServices.GrpcServer.Data;
+using SecureServices.GrpcServer.Entities;
 using SecureServices.Shared.Protos;
 
 namespace SecureServices.GrpcServer.Services.StudentRecord;
@@ -25,6 +26,25 @@ public class StudentRecordGrpcService : StudentRecordService.StudentRecordServic
     }
 
     // TODO: Implement GetStudentRecord. Requirements: Step 3 on your service page (Lab-02-Service-Student-Record.md).
-
+    public override Task<StudentRecordResponse> GetStudentRecord(GetStudentRecordRequest request, ServerCallContext context)
+    {
+        var record = _repository.StudentRecords.FirstOrDefault(x => x.Id == request.Id);
+        if (record is null)
+        {
+            throw new RpcException(
+                new Status(StatusCode.NotFound, $"Product {request.Id} was not found"));
+        }
+        Entities.EnrollmentStatus status = record.Status;
+        return Task.FromResult(new StudentRecordResponse 
+        {
+            Id = record.Id,
+            StudentId = record.StudentId,
+            CourseCode = record.CourseCode,
+            Semester = record.Semester,
+            Grade = record.Grade,
+            Status = (Shared.Protos.EnrollmentStatus)status,
+            EnrolledAt = record.EnrolledAt.ToString(),
+        });
+    }
     // TODO: Implement StreamStudentRecords. Requirements: Step 5 on your service page (Lab-02-Service-Student-Record.md).
 }
