@@ -25,6 +25,32 @@ public class CourseGrpcService : CourseService.CourseServiceBase
     }
 
     // TODO: Implement GetCourse. Requirements: Step 3 on your service page (Lab-02-Service-Course.md).
+    public override Task<CourseResponse> GetCourse(
+        GetCourseRequest request, ServerCallContext context    
+    )
+    {
+        var result = _repository.Courses.FirstOrDefault(c =>  c.Id == request.Id);
 
+        if (result == null || result.Id <= 0)
+        {
+            throw new RpcException(new Status(StatusCode.NotFound, "Course not found!"));
+        }
+        
+        return Task.FromResult(ToMessage(result));
+    }
+
+    private static CourseResponse ToMessage(Entities.Course course)
+    {
+        return new CourseResponse
+        {
+            Id = course.Id,
+            Code = course.Code,
+            Title = course.Title,
+            Description = course.Description,
+            Department = course.Department,
+            Credits = course.Credits,
+            MaxEnrollment = course.MaxEnrollment,
+        };
+    }
     // TODO: Implement StreamCourses. Requirements: Step 5 on your service page (Lab-02-Service-Course.md).
 }
