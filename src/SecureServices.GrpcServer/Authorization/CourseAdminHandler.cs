@@ -13,6 +13,10 @@ public class CourseAdminHandler : AuthorizationHandler<CourseAdminRequirement>
         CourseAdminRequirement requirement)
     {
         // TODO: Implement CourseAdminHandler. Requirements: Step 4 on your service page (Lab-02-Service-Course.md).
+        if (context.User.HasClaim("permissions", "courses:manage"))
+        {
+            context.Succeed(requirement);
+        }
 
         return Task.CompletedTask;
     }
