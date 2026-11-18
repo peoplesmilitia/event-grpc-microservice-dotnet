@@ -73,6 +73,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 // [Course] slot: your policy and handler registration (Step 4)
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("CourseAdmin", policy =>
+        policy.Requirements.Add(new CourseAdminRequirement()));
+
+builder.Services.AddSingleton<IAuthorizationHandler, CourseAdminHandler>();
 // [Course] end of slot
 
 // [Student Record] slot: your policy and handler registration (Step 4)
