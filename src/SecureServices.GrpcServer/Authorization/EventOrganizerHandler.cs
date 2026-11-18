@@ -17,6 +17,11 @@ public class EventOrganizerHandler : AuthorizationHandler<EventOrganizerRequirem
         EventOrganizerRequirement requirement)
     {
         // TODO: Implement EventOrganizerHandler. Requirements: Step 4 on your service page (Lab-02-Service-Event.md).
+        if (context.User.Identity?.IsAuthenticated == true &&
+            context.User.HasClaim("permissions", "events:manage"))
+        {
+            context.Succeed(requirement);
+        }
 
         return Task.CompletedTask;
     }
