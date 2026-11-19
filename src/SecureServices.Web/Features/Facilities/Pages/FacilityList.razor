@@ -12,7 +12,7 @@
 
 @if (loading)
 {
-    <p>Loading Facilities...</p>
+    <p>Loading facilities...</p>
 }
 else if (error is not null)
 {
@@ -27,24 +27,24 @@ else
     <table class="table">
         <thead>
             <tr>
-				<th>Name</th>
-				<th>Building</th>
-				<th>Room</th>
-				<th>Capacity</th>
-				<th>Available</th>
+                <th>Name</th>
+                <th>Building</th>
+                <th>Room</th>
+                <th>Capacity</th>
+                <th>Available</th>
             </tr>
         </thead>
         <tbody>
-			@foreach (var f in facilities)
-			{
-				<tr>
-					<td>@f.Name</td>
-					<td>@f.Building</td>
-					<td>@f.RoomNumber</td>
-					<td>@f.Capacity</td>
-					<td>@(f.IsAvailable ? "Yes" : "No")</td>
-				</tr>
-			}
+            @foreach (var f in facilities)
+            {
+                <tr>
+                    <td>@f.Name</td>
+                    <td>@f.Building</td>
+                    <td>@f.RoomNumber</td>
+                    <td>@f.Capacity</td>
+                    <td>@(f.IsAvailable ? "Yes" : "No")</td>
+                </tr>
+            }
         </tbody>
     </table>
 }
@@ -52,15 +52,15 @@ else
 <a href="/facility-stream">View Facility Stream</a>
 
 @code {
-	// TODO: Implement the list page. Requirements: Step 6 on your service page (Lab-02-Service-Facility.md).
-	private readonly List<FacilityResponse> facilities = new();
-	private bool loading = true;
-	private string? error;
+    private readonly List<FacilityResponse> facilities = new();
+    private bool loading = true;
+    private string? error;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
+            // No "get all" RPC, so call GetFacility once per Id (1 to 7)
             for (int id = 1; id <= 7; id++)
             {
                 facilities.Add(await Client.GetFacilityAsync(new GetFacilityRequest { Id = id }));

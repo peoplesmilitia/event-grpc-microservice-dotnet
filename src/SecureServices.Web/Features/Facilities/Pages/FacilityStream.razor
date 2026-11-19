@@ -1,7 +1,7 @@
 @attribute [Authorize]
 @page "/facility-stream"
-@using Grpc.Core
 @implements IDisposable
+@using Grpc.Core
 @using SecureServices.Shared.Protos
 @inject FacilityService.FacilityServiceClient Client
 
@@ -10,54 +10,52 @@
 
 <div class="mb-3">
     <label for="building" class="form-label">Building</label>
-    <input id="building" class="form-control" />
+    <input id="building" class="form-control" @bind="building" />
 </div>
 
-<button class="btn btn-primary" @onclick="StartAsync" disabled="@streaming">Start</button>"
+<button class="btn btn-primary" @onclick="StartAsync" disabled="@streaming">Start</button>
 <button class="btn btn-secondary" @onclick="Stop" disabled="@(!streaming)">Stop</button>
 
 @if (streaming)
 {
     <p>Streaming facilities for building: @building</p>
 }
+
 @if (error is not null)
 {
     <p class="text-danger">@error</p>
 }
-else if (rows.Count == 0)
+else if (finished && rows.Count == 0)
 {
-	<p>No facilities match that building.</p>
+    <p>No facilities match that building.</p>
 }
 
 @if (rows.Count > 0)
 {
-	<table class="table">
-		<thead>
-			<tr>
-				<th>Name</th>
-				<th>Building</th>
-				<th>Room</th>
-			</tr>
-		</thead>
-		<tbody>
-			@foreach (var f in rows)
-			{
-				<tr>
-					<td>@f.Name</td>
-					<td>@f.Building</td>
-					<td>@f.RoomNumber</td>
-				</tr>
-			}
-		</tbody>
-	</table>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Building</th>
+                <th>Room</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var f in rows)
+            {
+                <tr>
+                    <td>@f.Name</td>
+                    <td>@f.Building</td>
+                    <td>@f.RoomNumber</td>
+                </tr>
+            }
+        </tbody>
+    </table>
 }
-
 
 <a href="/facilities">Back to list</a>
 
 @code {
-	// TODO: Implement the stream page. Requirements: Step 7 on your service page (Lab-02-Service-Facility.md).
-
     private string building = "";
     private readonly List<FacilityResponse> rows = new();
     private bool streaming;
