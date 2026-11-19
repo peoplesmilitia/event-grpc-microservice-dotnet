@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using SecureServices.GrpcServer.Data;
 using SecureServices.GrpcServer.Entities;
 using SecureServices.Shared.Protos;
+using System.Net.NetworkInformation;
 
 namespace SecureServices.GrpcServer.Services.StudentRecord;
 
@@ -13,6 +14,7 @@ namespace SecureServices.GrpcServer.Services.StudentRecord;
 /// TODO: Override both RPC methods. Requirements: Steps 3 and 5 on your service page (Lab-02-Service-Student-Record.md).
 /// </summary>
 // TODO: Add your [Authorize] policy attribute here. Requirements: Step 4 on your service page (Lab-02-Service-Student-Record.md).
+[Authorize(Policy = "RecordsAccess")]
 public class StudentRecordGrpcService : StudentRecordService.StudentRecordServiceBase
 {
     private readonly StudentRecordRepository _repository;
@@ -47,4 +49,36 @@ public class StudentRecordGrpcService : StudentRecordService.StudentRecordServic
         });
     }
     // TODO: Implement StreamStudentRecords. Requirements: Step 5 on your service page (Lab-02-Service-Student-Record.md).
+    public override async Task StreamStudentRecords(
+        StreamStudentRecordsRequest request,
+        IServerStreamWriter<StudentRecordResponse> responseStream,
+        ServerCallContext context )
+    {
+        var records = _repository.StudentRecords.Where(r => string.IsNullOrEmpty(r.StudentId) || r.StudentId == request.StudentId);
+        try
+        {
+
+            foreach (var record in records)
+            {
+                if (context.CancellationToken.IsCancellationRequested)
+                    break;
+                await responseStream.WriteAsync(new StudentRecordResponse
+                {
+                    Id = record.Id,
+                    StudentId = record.StudentId,
+                    CourseCode = record.CourseCode,
+                    Semester = record.Semester,
+                    Grade = record.Grade,
+                    Status = (Shared.Protos.EnrollmentStatus)record.Status,
+                    EnrolledAt = record.EnrolledAt.ToString(),
+                });
+
+                await Task.Delay(1000, context.CancellationToken);
+            }
+        }
+        catch (OperationCanceledException) 
+        {
+            
+        }
+    }
 }
