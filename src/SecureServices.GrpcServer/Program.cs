@@ -76,6 +76,10 @@ builder.Services.AddAuthorization();
 // [Course] end of slot
 
 // [Student Record] slot: your policy and handler registration (Step 4)
+builder.Services.AddAuthorizationBuilder().AddPolicy("RecordsAccess", policy =>
+policy.Requirements.Add(new RecordsAccessRequirement()));
+
+builder.Services.AddSingleton<IAuthorizationHandler, RecordsAccessHandler>();
 // [Student Record] end of slot
 
 // [Library] slot: your policy and handler registration (Step 4)
@@ -107,7 +111,7 @@ app.MapGrpcService<CourseGrpcService>();
 
 // [Student Record] slot: your MapGrpcService line (Step 3)
 // [Student Record] end of slot
-
+app.MapGrpcService<StudentRecordGrpcService>();
 // [Library] slot: your MapGrpcService line (Step 3)
 // [Library] end of slot
 
