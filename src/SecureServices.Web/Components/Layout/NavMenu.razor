@@ -11,6 +11,8 @@
         <li><NavLink href="/records">Student Records</NavLink></li>
         <li><NavLink href="/library">Library</NavLink></li>
         <li><NavLink href="/events">Events</NavLink></li>
-        <li><NavLink href="/facilities">Facilities</NavLink></li>
+        <AuthorizeView Roles="FacilityManager">
+            <li><NavLink href="/facilities">Facilities</NavLink></li>
+        </AuthorizeView>
     </ul>
 </nav>
