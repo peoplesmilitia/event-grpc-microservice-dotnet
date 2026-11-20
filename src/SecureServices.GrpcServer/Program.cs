@@ -82,6 +82,12 @@ builder.Services.AddAuthorization();
 // [Library] end of slot
 
 // [Event] slot: your policy and handler registration (Step 4)
+builder.Services.Configure<AuthorizationOptions>(options =>
+{
+    options.AddPolicy("EventOrganizer", policy =>
+        policy.Requirements.Add(new EventOrganizerRequirement()));
+});
+builder.Services.AddSingleton<IAuthorizationHandler, EventOrganizerHandler>();
 // [Event] end of slot
 
 // [Facility] slot: your policy and handler registration (Step 4)

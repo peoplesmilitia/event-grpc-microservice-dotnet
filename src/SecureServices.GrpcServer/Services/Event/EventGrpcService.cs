@@ -12,6 +12,7 @@ namespace SecureServices.GrpcServer.Services.Event;
 /// TODO: Override both RPC methods. Requirements: Steps 3 and 5 on your service page (Lab-02-Service-Event.md).
 /// </summary>
 // TODO: Add your [Authorize] policy attribute here. Requirements: Step 4 on your service page (Lab-02-Service-Event.md).
+[Authorize(Policy = "EventOrganizer")]
 public class EventGrpcService : EventService.EventServiceBase
 {
     private readonly EventRepository _repository;
