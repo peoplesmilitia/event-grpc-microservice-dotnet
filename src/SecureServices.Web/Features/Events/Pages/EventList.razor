@@ -1,4 +1,8 @@
 @page "/events"
+@using Microsoft.AspNetCore.Authorization
+@using Grpc.Core
+@using SecureServices.Shared.Protos
+@attribute [Authorize]
 
 <h1>Campus Events</h1>
 <p><em>This page consumes the EventService gRPC unary RPC.</em></p>
@@ -6,10 +10,72 @@
 @* Pre-built: the Find by Id box (rubric rows B2 and C2). Keep this line. *@
 <EventFindById />
 
-<div class="todo-stub">
-    <p>TODO: Build this page. Requirements: Step 6 on your service page (Lab-02-Service-Event.md).</p>
-</div>
+@if (isLoading)
+{
+    <p>Loading events...</p>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+else if (events.Count == 0)
+{
+    <p>No upcoming events found.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Location</th>
+                <th>Category</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Registered / Capacity</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ev in events)
+            {
+                <tr>
+                    <td>@ev.Title</td>
+                    <td>@ev.Location</td>
+                    <td>@ev.Category</td>
+                    <td>@(DateTime.TryParse(ev.StartsAt, out var start) ? start.ToString("MMM d, yyyy h:mm tt") : ev.StartsAt)</td>
+                    <td>@(DateTime.TryParse(ev.EndsAt, out var end) ? end.ToString("MMM d, yyyy h:mm tt") : ev.EndsAt)</td>
+                    <td>@ev.RegisteredCount / @ev.Capacity</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
 
 @code {
     // TODO: Implement the list page. Requirements: Step 6 on your service page (Lab-02-Service-Event.md).
+    private List<EventResponse> events = new();
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            for (int id = 1; id <= 6; id++)
+            {
+                var response = await EventClient.GetEventAsync(new GetEventRequest { Id = id });
+                events.Add(response);
+            }
+        }
+        catch (RpcException ex)
+        {
+            errorMessage = GetErrorMessage(ex);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
 }
