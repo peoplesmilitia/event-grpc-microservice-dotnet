@@ -108,6 +108,7 @@ void ConfigureGrpcClient<TClient>(IServiceCollection services)
 // [Library] end of slot
 
 // [Event] slot: your gRPC client registration (Step 6)
+ConfigureGrpcClient<EventService.EventServiceClient>(builder.Services);
 // [Event] end of slot
 
 // [Facility] slot: your gRPC client registration (Step 6)
