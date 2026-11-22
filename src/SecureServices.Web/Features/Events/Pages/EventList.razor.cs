@@ -18,9 +18,19 @@ public partial class EventList
 
         if (ex.StatusCode == StatusCode.PermissionDenied)
         {
-            return "You do not have access to events.";
+            return "You do not have permission to view upcoming events.";
         }
 
-        return ex.Status.Detail;
+        return "Unable to load events at this time.";
+    }
+
+    private static string FormatDate(string rawDate)
+    {
+        if (DateTime.TryParse(rawDate, out var parsedDate))
+        {
+            return parsedDate.ToString("MMM d, yyyy h:mm tt");
+        }
+
+        return rawDate;
     }
 }
