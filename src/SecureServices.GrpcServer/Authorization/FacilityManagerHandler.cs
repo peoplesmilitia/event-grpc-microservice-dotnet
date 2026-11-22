@@ -12,8 +12,13 @@ public class FacilityManagerHandler : AuthorizationHandler<FacilityManagerRequir
         AuthorizationHandlerContext context,
         FacilityManagerRequirement requirement)
     {
-        // TODO: Implement FacilityManagerHandler. Requirements: Step 4 on your service page (Lab-02-Service-Facility.md).
+		// TODO: Implement FacilityManagerHandler. Requirements: Step 4 on your service page (Lab-02-Service-Facility.md).
+		if (context.User.Identity?.IsAuthenticated == true &&
+			context.User.HasClaim("permissions", "facilities:manage"))
+		{
+			context.Succeed(requirement);
+		}
 
-        return Task.CompletedTask;
+		return Task.CompletedTask;
     }
 }

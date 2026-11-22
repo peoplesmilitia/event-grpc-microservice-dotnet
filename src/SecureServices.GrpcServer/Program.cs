@@ -127,8 +127,8 @@ app.MapGrpcService<EventGrpcService>();
 // [Event] end of slot
 
 // [Facility] slot: your MapGrpcService line (Step 3)
-// [Facility] end of slot
 app.MapGrpcService<FacilityGrpcService>();
+// [Facility] end of slot
 app.Run();
 
 // Make Program class accessible for integration tests
