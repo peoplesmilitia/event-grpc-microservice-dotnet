@@ -11,10 +11,4 @@ namespace SecureServices.GrpcServer.Authorization;
 /// </summary>
 public class RecordsAccessRequirement : IAuthorizationRequirement 
 {
-    public string Record { get; }
-
-    public RecordsAccessRequirement(string record)
-    {
-        Record = record;
-    }
 }
