@@ -17,6 +17,13 @@ public class RecordsAccessHandler : AuthorizationHandler<RecordsAccessRequiremen
         RecordsAccessRequirement requirement)
     {
         // TODO: Implement RecordsAccessHandler. Requirements: Step 4 on your service page (Lab-02-Service-Student-Record.md).
+        var claim = context.User.FindFirst("record");
+        
+        if (claim?.Value == requirement.Record)
+        {
+            context.Succeed(requirement);
+        }
+        
 
         return Task.CompletedTask;
     }
