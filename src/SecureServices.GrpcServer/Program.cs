@@ -110,8 +110,8 @@ app.MapGrpcService<CourseGrpcService>();
 // [Course] end of slot
 
 // [Student Record] slot: your MapGrpcService line (Step 3)
-// [Student Record] end of slot
 app.MapGrpcService<StudentRecordGrpcService>();
+// [Student Record] end of slot
 // [Library] slot: your MapGrpcService line (Step 3)
 // [Library] end of slot
 
