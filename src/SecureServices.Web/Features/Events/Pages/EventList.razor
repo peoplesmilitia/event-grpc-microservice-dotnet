@@ -9,7 +9,7 @@
 <h1>Campus Events</h1>
 <p><em>This page consumes the EventService gRPC unary RPC.</em></p>
 
-@* Pre-built: the find by Id box (rubric rows E2 and C2). Keep this line. *@
+@* Pre-built: the Find by Id box (rubric rows B2 and C2). Keep this line. *@
 <EventFindById />
 
 @if (isLoading)
@@ -55,8 +55,8 @@ else
     </table>
 }
 
-// TODO: Implement the list page. Requirements: Step 6 on your service page (lab-02-Service-Event.md).
 @code {
+    // TODO: Implement the list page. Requirements: Step 6 on your service page (lab-02-Service-Event.md).
     private List<EventResponse> events = new();
     private bool isLoading = true;
     private string? errorMessage;
