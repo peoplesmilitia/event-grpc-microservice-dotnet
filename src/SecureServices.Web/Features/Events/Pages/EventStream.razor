@@ -1,16 +1,157 @@
 @page "/event-stream"
+@attribute [Authorize]
 @using Grpc.Core
+@using Microsoft.AspNetCore.Authorization
+@using SecureServices.Shared.Protos
 @implements IDisposable
 
 <h1>Campus Events Stream</h1>
 <p><em>This page consumes the EventService server streaming RPC.</em></p>
 
-<div class="todo-stub">
-    <p>TODO: Build this page. Requirements: Step 7 on your service page (Lab-02-Service-Event.md).</p>
+<div class="mb-3">
+    <label for="category-filter" class="form-label">Category</label>
+    <input id="category-filter" class="form-control" @bind="categoryFilter" disabled="@isStreaming" />
 </div>
+
+<div class="mb-3">
+    <button class="btn btn-primary me-2" @onclick="StartStreamAsync" disabled="@isStreaming">Start</button>
+    <button class="btn btn-secondary" @onclick="StopStream" disabled="@(!isStreaming)">Stop</button>
+</div>
+
+@if (isStreaming)
+{
+    <p>Streaming events...</p>
+}
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger">
+        @errorMessage
+    </div>
+}
+
+@if (events.Count > 0)
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Registered / Capacity</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in events)
+            {
+                <tr>
+                    <td>@item.Title</td>
+                    <td>@item.Category</td>
+                    <td>@item.Location</td>
+                    <td>@FormatDate(item.StartsAt)</td>
+                    <td>@FormatDate(item.EndsAt)</td>
+                    <td>@item.RegisteredCount / @item.Capacity</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else if (hasCompleted && !isStreaming && errorMessage == null)
+{
+    <p>No events found matching that category.</p>
+}
 
 @code {
     // TODO: Implement the stream page. Requirements: Step 7 on your service page (Lab-02-Service-Event.md).
+    private List<EventResponse> events = new();
+    private string categoryFilter = string.Empty;
+    private bool isStreaming;
+    private bool hasCompleted;
+    private string? errorMessage;
+    private CancellationTokenSource? streamCts;
 
-    public void Dispose() { }
+    private async Task StartStreamAsync()
+    {
+        StopStream();
+
+        events.Clear();
+        errorMessage = null;
+        hasCompleted = false;
+        isStreaming = true;
+
+        streamCts = new CancellationTokenSource();
+        var token = streamCts.Token;
+
+        try
+        {
+            using var call = EventClient.StreamEvents(
+                new StreamEventsRequest { Category = categoryFilter },
+                cancellationToken: token);
+
+            await foreach (var item in call.ResponseStream.ReadAllAsync(token))
+            {
+                events.Add(item);
+                StateHasChanged();
+            }
+
+            hasCompleted = true;
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled)
+        {
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (RpcException ex)
+        {
+            errorMessage = GetErrorMessage(ex);
+        }
+        finally
+        {
+            isStreaming = false;
+            streamCts?.Dispose();
+            streamCts = null;
+        }
+    }
+
+    private void StopStream()
+    {
+        if (streamCts != null && !streamCts.IsCancellationRequested)
+        {
+            streamCts.Cancel();
+        }
+    }
+
+    private static string GetErrorMessage(RpcException ex)
+    {
+        if (ex.StatusCode == StatusCode.Unauthenticated)
+        {
+            return "You are not signed in, or your sign-in has expired.";
+        }
+
+        if (ex.StatusCode == StatusCode.PermissionDenied)
+        {
+            return "You do not have permission to view campus events.";
+        }
+
+        return "Unable to stream events at this time.";
+    }
+
+    private static string FormatDate(string rawDate)
+    {
+        if (DateTime.TryParse(rawDate, out var parsedDate))
+        {
+            return parsedDate.ToString("MMM d, yyyy h:mm tt");
+        }
+
+        return rawDate;
+    }
+
+    public void Dispose()
+    {
+        StopStream();
+        streamCts?.Dispose();
+    }
 }
