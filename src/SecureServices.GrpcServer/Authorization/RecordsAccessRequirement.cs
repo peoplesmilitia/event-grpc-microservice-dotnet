@@ -9,4 +9,6 @@ namespace SecureServices.GrpcServer.Authorization;
 /// Team member 2 must implement the handler logic to authorize access
 /// for users who carry the "records:read" permission.
 /// </summary>
-public class RecordsAccessRequirement : IAuthorizationRequirement { }
+public class RecordsAccessRequirement : IAuthorizationRequirement 
+{
+}
