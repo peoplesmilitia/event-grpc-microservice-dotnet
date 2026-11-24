@@ -60,7 +60,7 @@ public class CourseGrpcService : CourseService.CourseServiceBase
         ServerCallContext context)
     {
         var filtered = _repository.Courses.AsEnumerable();
-        if (request.Department != "")
+        if (!string.IsNullOrWhiteSpace(request.Department))
         {
             filtered = filtered
                 .Where(c => c.Department
