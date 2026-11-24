@@ -1,3 +1,7 @@
+@using SecureServices.Shared.Protos;
+@using Grpc.Core;
+@attribute [Authorize]
+
 @page "/courses"
 
 <h1>Course Catalog</h1>
@@ -10,6 +14,77 @@
     <p>TODO: Build this page. Requirements: Step 6 on your service page (Lab-02-Service-Course.md).</p>
 </div>
 
+@if (isLoading)
+{
+    <p>Loading...</p>    
+}
+@if (isError)
+{
+    <p>@errorMessage - @statusCode</p>    
+}
+@if (courses.Count <= 0)
+{
+    <p>No courses in table.</p>
+}
+else
+{
+    <table>
+        <tr>
+            <th>Code</th>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Department</th>
+            <th>Credits</th>
+            <th>Max Enrollment</th>
+        </tr>
+        @foreach (var course in courses)
+        {
+            <tr>
+                <td>@course.Code</td>
+                <td>@course.Title</td>
+                <td>@course.Description</td>
+                <td>@course.Department</td>
+                <td>@course.Credits</td>
+                <td>@course.MaxEnrollment</td>
+            </tr>
+        }
+    </table>    
+}
+
 @code {
-    // TODO: Implement the list page. Requirements: Step 6 on your service page (Lab-02-Service-Course.md).
+    // TODO: Implement the list page. Requirements: Step 6 on your service page (Lab-02-Service-Course.md).    
+
+    private List<CourseResponse> courses { get; set; } = new();
+    private bool isLoading { get; set; } = true;
+    private bool isError { get; set; } = false;
+    private string? errorMessage { get; set; }
+    private string? statusCode { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            for (int id = 1; id < 8; id++)
+            {
+                var response = await CourseServiceClient.GetCourseAsync(new GetCourseRequest { Id = id });
+                courses.Add(response);
+            }
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated)
+        {
+            isError = true;
+            errorMessage = "You are not signed in, or your sign-in has expired.";
+            statusCode = ex.StatusCode.ToString();
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.PermissionDenied)
+        {   
+            isError = true;
+            errorMessage = "You do not have access to courses.";
+            statusCode = ex.StatusCode.ToString();            
+        } 
+        finally
+        {
+            isLoading = false;
+        }
+    }
 }
