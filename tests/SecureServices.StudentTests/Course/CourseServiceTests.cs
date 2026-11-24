@@ -8,7 +8,20 @@ namespace SecureServices.StudentTests.Course
     public class CourseServiceTests
     {
         [Fact]
-        public async Task GetCourse_WithInvalidId_ThrowsNotFound()
+        public async Task GetCourse_WithSeededId_ReturnsThatRow()
+        {
+            //Arrange
+            var service = new CourseGrpcService(new CourseRepository());
+            var context = TestHelpers.CreateMockCallContext();
+            var request = new GetCourseRequest { Id = 1 };
+
+            var retrievedCourse = await service.GetCourse(request, context);
+
+            //Act/Assert
+            Assert.Equal(1, retrievedCourse.Id);
+        }
+        [Fact]
+        public async Task GetCourse_WithNonExistentId_ThrowsNotFound()
         {
             //Arrange
             var service = new CourseGrpcService(new CourseRepository());
