@@ -54,4 +54,29 @@ public class CourseGrpcService : CourseService.CourseServiceBase
         };
     }
     // TODO: Implement StreamCourses. Requirements: Step 5 on your service page (Lab-02-Service-Course.md).
+    public override async Task StreamCourses(
+        StreamCoursesRequest request,
+        IServerStreamWriter<CourseResponse> responseStream,
+        ServerCallContext context)
+    {
+        var filtered = _repository.Courses.AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(request.Department))
+        {
+            filtered = filtered
+                .Where(c => c.Department
+                .Equals(request.Department, StringComparison.OrdinalIgnoreCase));
+        }
+        var snapshot = filtered.ToList();
+
+        foreach (var course in snapshot)
+        {
+            if (context.CancellationToken.IsCancellationRequested)
+            {
+                throw new RpcException(new Status(StatusCode.Cancelled, "Stream cancelled!"));
+            }
+            await responseStream.WriteAsync(ToMessage(course));
+            await Task.Delay(500, context.CancellationToken);
+        }
+        return;
+    }
 }
