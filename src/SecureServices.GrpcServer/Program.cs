@@ -73,9 +73,18 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 // [Course] slot: your policy and handler registration (Step 4)
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("CourseAdmin", policy =>
+        policy.Requirements.Add(new CourseAdminRequirement()));
+
+builder.Services.AddSingleton<IAuthorizationHandler, CourseAdminHandler>();
 // [Course] end of slot
 
 // [Student Record] slot: your policy and handler registration (Step 4)
+builder.Services.AddAuthorizationBuilder().AddPolicy("RecordsAccess", policy =>
+policy.Requirements.Add(new RecordsAccessRequirement()));
+
+builder.Services.AddSingleton<IAuthorizationHandler, RecordsAccessHandler>();
 // [Student Record] end of slot
 
 // [Library] slot: your policy and handler registration (Step 4)
@@ -117,8 +126,8 @@ app.MapGrpcService<CourseGrpcService>();
 // [Course] end of slot
 
 // [Student Record] slot: your MapGrpcService line (Step 3)
+app.MapGrpcService<StudentRecordGrpcService>();
 // [Student Record] end of slot
-
 // [Library] slot: your MapGrpcService line (Step 3)
 // [Library] end of slot
 

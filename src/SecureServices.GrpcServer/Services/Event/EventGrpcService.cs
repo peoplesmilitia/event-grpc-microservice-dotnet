@@ -59,4 +59,22 @@ public class EventGrpcService : EventService.EventServiceBase
     }
 
     // TODO: Implement StreamEvents. Requirements: Step 5 on your service page (Lab-02-Service-Event.md).
+    public override async Task StreamEvents(
+        StreamEventsRequest request,
+        IServerStreamWriter<EventResponse> responseStream,
+        ServerCallContext context)
+    {
+        var events = string.IsNullOrWhiteSpace(request.Category)
+            ? _repository.Events
+            : _repository.Events.Where(e =>
+                string.Equals(e.Category, request.Category, StringComparison.OrdinalIgnoreCase));
+
+        foreach (var item in events)
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+
+            await responseStream.WriteAsync(ToMessage(item), context.CancellationToken);
+            await Task.Delay(500, context.CancellationToken);
+        }
+    }
 }

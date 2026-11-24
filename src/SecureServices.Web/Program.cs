@@ -102,12 +102,14 @@ void ConfigureGrpcClient<TClient>(IServiceCollection services)
 // [Course] end of slot
 
 // [Student Record] slot: your gRPC client registration (Step 6)
+ConfigureGrpcClient<StudentRecordService.StudentRecordServiceClient>(builder.Services);
 // [Student Record] end of slot
 
 // [Library] slot: your gRPC client registration (Step 6)
 // [Library] end of slot
 
 // [Event] slot: your gRPC client registration (Step 6)
+ConfigureGrpcClient<EventService.EventServiceClient>(builder.Services);
 // [Event] end of slot
 
 // [Facility] slot: your gRPC client registration (Step 6)

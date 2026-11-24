@@ -1,4 +1,10 @@
 @page "/events"
+@attribute [Authorize]
+@using Grpc.Core
+@using Microsoft.AspNetCore.Authorization
+@using SecureServices.Shared.Protos
+
+<PageTitle>Events</PageTitle>
 
 <h1>Campus Events</h1>
 <p><em>This page consumes the EventService gRPC unary RPC.</em></p>
@@ -6,10 +12,104 @@
 @* Pre-built: the Find by Id box (rubric rows B2 and C2). Keep this line. *@
 <EventFindById />
 
-<div class="todo-stub">
-    <p>TODO: Build this page. Requirements: Step 6 on your service page (Lab-02-Service-Event.md).</p>
-</div>
+@if (isLoading)
+{
+    <p>Loading events...</p>
+}
+else if (errorMessage != null)
+{
+    <div class="alert alert-danger">
+        @errorMessage
+    </div>
+}
+else if (events.Count == 0)
+{
+    <p>No upcoming events found.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Location</th>
+                <th>Category</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Registered / Capacity</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in events)
+            {
+                <tr>
+                    <td>@item.Title</td>
+                    <td>@item.Location</td>
+                    <td>@item.Category</td>
+                    <td>@FormatDate(item.StartsAt)</td>
+                    <td>@FormatDate(item.EndsAt)</td>
+                    <td>@item.RegisteredCount / @item.Capacity</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
 
 @code {
-    // TODO: Implement the list page. Requirements: Step 6 on your service page (Lab-02-Service-Event.md).
+    // TODO: Implement the list page. Requirements: Step 6 on your service page (lab-02-Service-Event.md).
+    private List<EventResponse> events = new();
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            for (int id = 1; id <= 6; id++)
+            {
+                try
+                {
+                    var response = await EventClient.GetEventAsync(new GetEventRequest { Id = id });
+                    events.Add(response);
+                }
+                catch (RpcException ex) when (ex.StatusCode == StatusCode.NotFound)
+                {
+                    continue;
+                }
+            }
+        }
+        catch (RpcException ex)
+        {
+            errorMessage = GetErrorMessage(ex);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    internal static string GetErrorMessage(RpcException ex)
+    {
+        if (ex.StatusCode == StatusCode.Unauthenticated)
+        {
+            return "You are not signed in, or your sign-in has expired.";
+        }
+
+        if (ex.StatusCode == StatusCode.PermissionDenied)
+        {
+            return "You do not have permission to view upcoming events.";
+        }
+
+        return "Unable to load events at this time.";
+    }
+
+    private static string FormatDate(string rawDate)
+    {
+        if (DateTime.TryParse(rawDate, out var parsedDate))
+        {
+            return parsedDate.ToString("MMM d, yyyy h:mm tt");
+        }
+
+        return rawDate;
+    }
 }

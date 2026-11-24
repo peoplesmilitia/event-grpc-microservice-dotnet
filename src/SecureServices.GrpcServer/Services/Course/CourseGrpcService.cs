@@ -12,6 +12,7 @@ namespace SecureServices.GrpcServer.Services.Course;
 /// TODO: Override both RPC methods. Requirements: Steps 3 and 5 on your service page (Lab-02-Service-Course.md).
 /// </summary>
 // TODO: Add your [Authorize] policy attribute here. Requirements: Step 4 on your service page (Lab-02-Service-Course.md).
+[Authorize(Policy = "CourseAdmin")]
 public class CourseGrpcService : CourseService.CourseServiceBase
 {
     private readonly CourseRepository _repository;
