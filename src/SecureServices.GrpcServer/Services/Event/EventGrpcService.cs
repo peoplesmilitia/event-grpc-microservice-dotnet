@@ -64,10 +64,10 @@ public class EventGrpcService : EventService.EventServiceBase
         IServerStreamWriter<EventResponse> responseStream,
         ServerCallContext context)
     {
-        var events = string.IsNullOrWhiteSpace(request.Category)
+        var events = string.IsNullOrEmpty(request.Category)
             ? _repository.Events
             : _repository.Events.Where(e =>
-                string.Equals(e.Category, request.Category, StringComparison.OrdinalIgnoreCase));
+                string.Equals(e.Category, request.Category, StringComparison.Ordinal));
 
         foreach (var item in events)
         {
