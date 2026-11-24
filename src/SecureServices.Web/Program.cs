@@ -99,6 +99,7 @@ void ConfigureGrpcClient<TClient>(IServiceCollection services)
 // Write your line INSIDE your own slot only.
 // -----------------------------------------------------------------
 // [Course] slot: your gRPC client registration (Step 6)
+ConfigureGrpcClient<CourseService.CourseServiceClient>(builder.Services);
 // [Course] end of slot
 
 // [Student Record] slot: your gRPC client registration (Step 6)
