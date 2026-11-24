@@ -10,7 +10,9 @@
         <li><NavLink href="/courses">Courses</NavLink></li>
         <li><NavLink href="/records">Student Records</NavLink></li>
         <li><NavLink href="/library">Library</NavLink></li>
-        <li><NavLink href="/events">Events</NavLink></li>
+        <AuthorizeView Roles="EventOrganizer">
+            <li><NavLink href="/events">Events</NavLink></li>
+        </AuthorizeView>
         <AuthorizeView Roles="FacilityManager">
             <li><NavLink href="/facilities">Facilities</NavLink></li>
         </AuthorizeView>
