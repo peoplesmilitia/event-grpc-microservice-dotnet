@@ -72,18 +72,24 @@ else
                 courses.Add(response);
             }
         }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.NotFound)
+        {
+            isError = true;
+            errorMessage = ex.Status.Detail;
+            statusCode = ex.StatusCode.ToString();
+        }
         catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated)
         {
             isError = true;
-            errorMessage = "You are not signed in, or your sign-in has expired.";
+            errorMessage = ex.Status.Detail;
             statusCode = ex.StatusCode.ToString();
         }
         catch (RpcException ex) when (ex.StatusCode == StatusCode.PermissionDenied)
         {   
             isError = true;
-            errorMessage = "You do not have access to courses.";
+            errorMessage = ex.Status.Detail;
             statusCode = ex.StatusCode.ToString();            
-        } 
+        }
         catch 
         {
             isError = true;
