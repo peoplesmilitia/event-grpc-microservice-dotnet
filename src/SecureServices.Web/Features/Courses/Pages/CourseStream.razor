@@ -7,7 +7,8 @@
 <h1>Course Catalog Stream</h1>
 <p><em>This page consumes the CourseService server streaming RPC.</em></p>
 
-<input @bind="courseFilter" placeholder="Department..." disabled="@isStreaming" />
+<label for="department">Search by Department</label> <br />
+<input id="department" @bind="courseFilter" placeholder="Department..." disabled="@isStreaming" />
 
 <button @onclick="LoadStreamAsync" disabled="@isStreaming">
     @(isStreaming ? "Streaming..." : "Stream Courses")
