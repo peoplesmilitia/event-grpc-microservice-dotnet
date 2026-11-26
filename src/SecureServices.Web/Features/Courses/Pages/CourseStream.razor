@@ -7,12 +7,64 @@
 <h1>Course Catalog Stream</h1>
 <p><em>This page consumes the CourseService server streaming RPC.</em></p>
 
+<input @bind="courseFilter" placeholder="Department..." disabled="@isStreaming" />
+
+<button @onclick="LoadStreamAsync" disabled="@isStreaming">
+    @(isStreaming ? "Streaming..." : "Stream Courses")
+</button>
+
+<button @onclick="StopStream" disabled="@(!isStreaming)">
+    Stop
+</button>
+
+@if (courses.Count > 0)
+{    
+<table>
+    <tr>
+        <th>Code</th>
+        <th>Title</th>
+        <th>Description</th>
+        <th>Department</th>
+        <th>Credits</th>
+        <th>Max Enrollment</th>
+    </tr>
+    @foreach (var course in courses)
+    {
+        <tr>
+            <td>@course.Code</td>
+            <td>@course.Title</td>
+            <td>@course.Description</td>
+            <td>@course.Department</td>
+            <td>@course.Credits</td>
+            <td>@course.MaxEnrollment</td>
+        </tr>
+    }
+</table>
+}
+
+@if (isStreaming)
+{
+    <p>Receiving courses...</p>
+}
+
+@if (isEmpty)
+{
+    <p>No courses found under search filter: "@courseFilter"</p>
+}
+
+@if (isError)
+{
+    <p>@errorMessage - @statusCode</p>
+}
+
 
 @code {
     // TODO: Implement the stream page. Requirements: Step 7 on your service page (Lab-02-Service-Course.md).
     private List<CourseResponse> courses { get; set; } = new();
+    private string? courseFilter { get; set; } = "";
     private bool isStreaming { get; set; } = false;
     private bool isError { get; set; } = false;
+    private bool isEmpty { get; set; } = false;
     private string? errorMessage { get; set; }
     private string? statusCode { get; set; }
     private CancellationTokenSource? _cts;
@@ -21,8 +73,10 @@
     {
         try
         {
+            courses.Clear();
             isStreaming = true;
             isError = false;
+            isEmpty = false;
             errorMessage = null;
             statusCode = null;
             _cts?.Dispose();
@@ -30,14 +84,18 @@
             StateHasChanged();
 
             using var call = CourseServiceClient.StreamCourses(
-                new StreamCoursesRequest(),
-                cancellationToken: _cts.Token
-            );
+            new StreamCoursesRequest{ Department = courseFilter },
+            cancellationToken: _cts.Token);
 
             await foreach (var course in call.ResponseStream.ReadAllAsync(_cts.Token))
             {
                 courses.Add(course);
                 await InvokeAsync(StateHasChanged);
+            }
+
+            if (courses.Count <= 0)
+            {
+                isEmpty = true;
             }
         }
         catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled
