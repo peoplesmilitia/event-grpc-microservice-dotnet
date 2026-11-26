@@ -68,6 +68,11 @@ public class CourseGrpcService : CourseService.CourseServiceBase
         }
         var snapshot = filtered.ToList();
 
+        if (snapshot == null || snapshot.Count <= 0)
+        {
+            throw new RpcException(new Status(StatusCode.NotFound, $"No courses found under {request.Department}!"));
+        }
+
         foreach (var course in snapshot)
         {
             if (context.CancellationToken.IsCancellationRequested)
