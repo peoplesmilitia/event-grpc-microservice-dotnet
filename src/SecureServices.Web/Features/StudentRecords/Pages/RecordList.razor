@@ -29,7 +29,7 @@ else if (isError)
     private string? errorMessage { get; set; }
     private string? statusCode { get; set; }
 
-    protected override async Task OnInitializedAsyn()
+    protected override async Task OnInitializedAsync()
     {
         try
         {
@@ -39,9 +39,27 @@ else if (isError)
                 studentRecords.Add(response);
             }
         }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated)
+        {
+            isError = true;
+            errorMessage = "You are not signed in, or your sign-in has expired.";
+            statusCode = ex.StatusCode.ToString();
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.PermissionDenied)
+        {
+            isError = true;
+            errorMessage = "You do not have access to Student Records.";
+            statusCode = ex.StatusCode.ToString();
+        }
         catch
         {
-            
+            isError = true;
+            errorMessage = "Unknown error! Server may be offline.";
+            statusCode = "Unknown";
+        }
+        finally
+        {
+            isLoading = false;
         }
     }
 }
