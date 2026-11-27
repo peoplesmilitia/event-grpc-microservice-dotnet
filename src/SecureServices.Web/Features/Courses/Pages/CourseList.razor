@@ -47,6 +47,12 @@ else
     </table>    
 }
 
+<p>
+    <a href="/course-stream">
+        View streaming demo
+    </a>
+</p>
+
 @code {
     // TODO: Implement the list page. Requirements: Step 6 on your service page (Lab-02-Service-Course.md).    
 
@@ -66,27 +72,21 @@ else
                 courses.Add(response);
             }
         }
-        catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated)
+        catch (RpcException ex)
         {
-            isError = true;
-            errorMessage = "You are not signed in, or your sign-in has expired.";
-            statusCode = ex.StatusCode.ToString();
-        }
-        catch (RpcException ex) when (ex.StatusCode == StatusCode.PermissionDenied)
-        {   
-            isError = true;
-            errorMessage = "You do not have access to courses.";
-            statusCode = ex.StatusCode.ToString();            
-        } 
-        catch 
-        {
-            isError = true;
-            errorMessage = "Unknown error! Server may be offline.";
-            statusCode = "Unknown";
+            // catch all server-side cases, including auth and permissions
+            ShowError(ex);
         }
         finally
         {
             isLoading = false;
         }
+    }
+
+    private void ShowError(RpcException ex)
+    {
+        isError = true;
+        errorMessage = ex.Status.Detail;
+        statusCode = ex.StatusCode.ToString();
     }
 }
