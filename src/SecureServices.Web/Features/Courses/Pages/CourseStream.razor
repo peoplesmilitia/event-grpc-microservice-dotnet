@@ -87,24 +87,6 @@
                 await InvokeAsync(StateHasChanged);
             }
         }
-        catch (RpcException ex) when (ex.StatusCode == StatusCode.NotFound)
-        {
-            isError = true;
-            errorMessage = ex.Status.Detail;
-            statusCode = ex.StatusCode.ToString();
-        }
-        catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated)
-        {
-            isError = true;
-            errorMessage = ex.Status.Detail;
-            statusCode = ex.StatusCode.ToString();
-        }
-        catch (RpcException ex) when (ex.StatusCode == StatusCode.PermissionDenied)
-        {
-            isError = true;
-            errorMessage = ex.Status.Detail;
-            statusCode = ex.StatusCode.ToString();
-        }
         catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled
             && _cts?.IsCancellationRequested == true)
         {
@@ -116,13 +98,20 @@
         }
         catch (RpcException ex)
         {
-            // cover the server-side fault case
-            errorMessage = $"Error! {ex.Status.Detail}";
+            // cover all server-side cases, including auth and permissions
+            ShowError(ex);
         }
         finally
         {
             isStreaming = false;
         }
+    }
+
+    private void ShowError(RpcException ex)
+    {
+        isError = true;
+        errorMessage = ex.Status.Detail;
+        statusCode = ex.StatusCode.ToString();
     }
 
     private void StopStream()
