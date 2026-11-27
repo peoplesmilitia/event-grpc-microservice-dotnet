@@ -16,9 +16,34 @@ else if (isError)
 {
     <p>@errorMessage </p>
 }
-<div class="todo-stub">
-    <p>TODO: Build this page. Requirements: Step 6 on your service page (Lab-02-Service-Student-Record.md).</p>
-</div>
+else if (studentRecords.Count <= 0)
+{
+    <p>No Student Records in this table.</p>
+}
+else
+{
+    <table>
+        <tr>
+            <th>StudentId</th>
+            <th>CourseCode</th>
+            <th>Semester</th>
+            <th>Grade</th>
+            <th>Status</th>
+            <th>EnrolledAt</th>
+        </tr>
+        @foreach (var record in studentRecords)
+        {
+            <tr>
+                <td>@record.StudentId</td>
+                <td>@record.CourseCode</td>
+                <td>@record.Semester</td>
+                <td>@record.Grade</td>
+                <td>@record.Status</td>
+                <td>@record.EnrolledAt</td>
+            </tr>
+        }
+        </table>
+}
 
 @code {
     // TODO: Implement the list page. Requirements: Step 6 on your service page (Lab-02-Service-Student-Record.md).
