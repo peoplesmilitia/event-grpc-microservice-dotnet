@@ -23,9 +23,25 @@ else if (isError)
 @code {
     // TODO: Implement the list page. Requirements: Step 6 on your service page (Lab-02-Service-Student-Record.md).
 
-    private List<StudentRecordResponse> courses { get; set; } = new();
+    private List<StudentRecordResponse> studentRecords { get; set; } = new();
     private bool isLoading { get; set; } = true;
     private bool isError { get; set; } = false;
     private string? errorMessage { get; set; }
     private string? statusCode { get; set; }
+
+    protected override async Task OnInitializedAsyn()
+    {
+        try
+        {
+            for (int id = 1; id < 8; id++)
+            {
+                var response = await StudentRecordServiceClient.GetStudentRecordAsync(new GetStudentRecordRequest { Id = id });
+                studentRecords.Add(response);
+            }
+        }
+        catch
+        {
+            
+        }
+    }
 }
