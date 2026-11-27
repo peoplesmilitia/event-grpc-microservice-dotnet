@@ -8,11 +8,24 @@
 
 @* Pre-built: the Find by Id box (rubric rows B2 and C2). Keep this line. *@
 <RecordFindById />
-
+@if (isLoading)
+{
+    <p>Loading...</p>
+}
+else if (isError)
+{
+    <p>@errorMessage </p>
+}
 <div class="todo-stub">
     <p>TODO: Build this page. Requirements: Step 6 on your service page (Lab-02-Service-Student-Record.md).</p>
 </div>
 
 @code {
     // TODO: Implement the list page. Requirements: Step 6 on your service page (Lab-02-Service-Student-Record.md).
+
+    private List<StudentRecordResponse> courses { get; set; } = new();
+    private bool isLoading { get; set; } = true;
+    private bool isError { get; set; } = false;
+    private string? errorMessage { get; set; }
+    private string? statusCode { get; set; }
 }
