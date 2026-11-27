@@ -107,6 +107,7 @@ ConfigureGrpcClient<StudentRecordService.StudentRecordServiceClient>(builder.Ser
 // [Student Record] end of slot
 
 // [Library] slot: your gRPC client registration (Step 6)
+ConfigureGrpcClient<LibraryService.LibraryServiceClient>(builder.Services);
 // [Library] end of slot
 
 // [Event] slot: your gRPC client registration (Step 6)
