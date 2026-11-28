@@ -5,63 +5,65 @@
 @using SecureServices.Shared.Protos
 @implements IDisposable
 
-<h1>Campus Events Stream</h1>
-<p><em>This page consumes the EventService server streaming RPC.</em></p>
+<div class="events-page">
+    <h1>Campus Events Stream</h1>
+    <p><em>This page consumes the EventService server streaming RPC.</em></p>
 
-<div class="mb-3">
-    <label for="category-filter" class="form-label">Category</label>
-    <input id="category-filter" class="form-control" @bind="categoryFilter" disabled="@isStreaming" />
-</div>
-
-<div class="mb-3">
-    <button class="btn btn-primary me-2" @onclick="StartStreamAsync" disabled="@isStreaming">Start</button>
-    <button class="btn btn-secondary" @onclick="StopStream" disabled="@(!isStreaming)">Stop</button>
-</div>
-
-@if (isStreaming)
-{
-    <p>Streaming events...</p>
-}
-
-@if (errorMessage != null)
-{
-    <div class="alert alert-danger">
-        @errorMessage
+    <div>
+        <label for="category-filter">Category</label>
+        <input id="category-filter" @bind="categoryFilter" disabled="@isStreaming" />
     </div>
-}
 
-@if (events.Count > 0)
-{
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Title</th>
-                <th>Category</th>
-                <th>Location</th>
-                <th>Start Time</th>
-                <th>End Time</th>
-                <th>Registered / Capacity</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in events)
-            {
+    <div>
+        <button @onclick="StartStreamAsync" disabled="@isStreaming">Start</button>
+        <button @onclick="StopStream" disabled="@(!isStreaming)">Stop</button>
+    </div>
+
+    @if (isStreaming)
+    {
+        <p>Streaming events...</p>
+    }
+
+    @if (errorMessage != null)
+    {
+        <div class="error">
+            @errorMessage
+        </div>
+    }
+
+    @if (events.Count > 0)
+    {
+        <table>
+            <thead>
                 <tr>
-                    <td>@item.Title</td>
-                    <td>@item.Category</td>
-                    <td>@item.Location</td>
-                    <td>@FormatDate(item.StartsAt)</td>
-                    <td>@FormatDate(item.EndsAt)</td>
-                    <td>@item.RegisteredCount / @item.Capacity</td>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Registered / Capacity</th>
                 </tr>
-            }
-        </tbody>
-    </table>
-}
-else if (hasCompleted && !isStreaming && errorMessage == null)
-{
-    <p>No events found matching that category.</p>
-}
+            </thead>
+            <tbody>
+                @foreach (var item in events)
+                {
+                    <tr>
+                        <td>@item.Title</td>
+                        <td>@item.Category</td>
+                        <td>@item.Location</td>
+                        <td>@FormatDate(item.StartsAt)</td>
+                        <td>@FormatDate(item.EndsAt)</td>
+                        <td>@item.RegisteredCount / @item.Capacity</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else if (hasCompleted && !isStreaming && errorMessage == null)
+    {
+        <p>No events found matching that category.</p>
+    }
+</div>
 
 @code {
     // TODO: Implement the stream page. Requirements: Step 7 on your service page (Lab-02-Service-Event.md).
