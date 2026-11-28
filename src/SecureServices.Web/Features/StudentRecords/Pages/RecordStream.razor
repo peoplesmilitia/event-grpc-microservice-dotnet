@@ -15,7 +15,7 @@
 
 @code {
     // TODO: Implement the stream page. Requirements: Step 7 on your service page (Lab-02-Service-Student-Record.md).
-    private string building = "";
+    private string studentId = "";
     private readonly List<StudentRecordResponse> rows = new();
     private bool streaming;
     private bool finished;
@@ -32,7 +32,24 @@
         error = null;
         finished = false;
         streaming = true;
-        
+
+        try
+        {
+            using var call = Client.StreamStudentRecords(
+                new StreamStudentRecordsRequest { StudentId = studentId },
+                cancellationToken: token
+            );
+            await foreach (var record in call.ResponseStream.ReadAllAsync(token))
+            {
+                rows.Add(record);
+                StateHasChanged();
+            }
+            finished = true;
+        }
+        catch
+        {
+            
+        }
     }
     public void Dispose() { }
 }
