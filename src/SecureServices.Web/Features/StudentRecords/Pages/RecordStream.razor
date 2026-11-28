@@ -8,12 +8,52 @@
 
 <h1>Student Records Stream</h1>
 <p><em>This page consumes the StudentRecordService server streaming RPC.</em></p>
-
-<div class="todo-stub">
-    <p>TODO: Build this page. Requirements: Step 7 on your service page (Lab-02-Service-Student-Record.md).</p>
+<div class="mb-3">
+    <label for="building" class="form-label">Student Id</label>
+    <input id="building" class="form-control" @bind="studentId" />
 </div>
 
-@code {
+<button class="btn btn-primary" @onclick="StartAsync" disabled="@streaming">Start</button>
+<button class="btn btn-secondary" @onclick="Stop" disabled="@(!streaming)">Stop</button>
+
+@if (streaming)
+{
+    <p>Streaming Records for Student: @studentId</p>
+}
+@if (error is not null)
+{
+    <p class="text-danger">@error</p>
+}
+else if (finished && rows.Count == 0)
+{
+    <p>No records match the Student ID.</p>
+}
+
+@if (rows.Count > 0)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Course</th>
+                <th>Semester</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var record in rows)
+            {
+                <tr>
+                    <td>@record.StudentId</td>
+                    <td>@record.CourseCode</td>
+                    <td>@record.Semester</td>
+                    <td>@record.Grade</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @code {
     // TODO: Implement the stream page. Requirements: Step 7 on your service page (Lab-02-Service-Student-Record.md).
     private string studentId = "";
     private readonly List<StudentRecordResponse> rows = new();
@@ -79,5 +119,6 @@
         cts?.Cancel();
         cts?.Dispose();
     }
-    }
+}
 
+}
