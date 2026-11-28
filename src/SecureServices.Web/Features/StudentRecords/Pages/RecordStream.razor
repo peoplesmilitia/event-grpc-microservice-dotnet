@@ -72,8 +72,12 @@
         }
     }
 
+    private void Stop() => cts?.Cancel();
 
-
-    public void Dispose() { }
+    public void Dispose()
+    {
+        cts?.Cancel();
+        cts?.Dispose();
+    }
     }
 
