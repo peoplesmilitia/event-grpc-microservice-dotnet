@@ -6,58 +6,58 @@
 
 <PageTitle>Events</PageTitle>
 
-<h1>Campus Events</h1>
-<p><em>This page consumes the EventService gRPC unary RPC.</em></p>
+<div class="events-page">
+    <h1>Campus Events</h1>
+    <p><em>This page consumes the EventService gRPC unary RPC.</em></p>
 
-@* Pre-built: the Find by Id box (rubric rows B2 and C2). Keep this line. *@
-<EventFindById />
+    <EventFindById />
 
-@if (isLoading)
-{
-    <p>Loading events...</p>
-}
-else if (errorMessage != null)
-{
-    <div class="alert alert-danger">
-        @errorMessage
-    </div>
-}
-else if (events.Count == 0)
-{
-    <p>No upcoming events found.</p>
-}
-else
-{
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Title</th>
-                <th>Location</th>
-                <th>Category</th>
-                <th>Start Time</th>
-                <th>End Time</th>
-                <th>Registered / Capacity</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in events)
-            {
+    @if (isLoading)
+    {
+        <p>Loading events...</p>
+    }
+    else if (errorMessage != null)
+    {
+        <div class="error">
+            @errorMessage
+        </div>
+    }
+    else if (events.Count == 0)
+    {
+        <p>No upcoming events found.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
                 <tr>
-                    <td>@item.Title</td>
-                    <td>@item.Location</td>
-                    <td>@item.Category</td>
-                    <td>@FormatDate(item.StartsAt)</td>
-                    <td>@FormatDate(item.EndsAt)</td>
-                    <td>@item.RegisteredCount / @item.Capacity</td>
+                    <th>Title</th>
+                    <th>Location</th>
+                    <th>Category</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Registered / Capacity</th>
                 </tr>
-            }
-        </tbody>
-    </table>
-    <p><a href="/event-stream">View streaming demo -> </a></p>
-}
+            </thead>
+            <tbody>
+                @foreach (var item in events)
+                {
+                    <tr>
+                        <td>@item.Title</td>
+                        <td>@item.Location</td>
+                        <td>@item.Category</td>
+                        <td>@FormatDate(item.StartsAt)</td>
+                        <td>@FormatDate(item.EndsAt)</td>
+                        <td>@item.RegisteredCount / @item.Capacity</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p><a href="/event-stream">View streaming demo -> </a></p>
+    }
+</div>
 
 @code {
-    // TODO: Implement the list page. Requirements: Step 6 on your service page (lab-02-Service-Event.md).
     private List<EventResponse> events = new();
     private bool isLoading = true;
     private string? errorMessage;
