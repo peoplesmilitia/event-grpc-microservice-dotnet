@@ -1,6 +1,10 @@
+@attribute [Authorize]
 @page "/record-stream"
 @using Grpc.Core
 @implements IDisposable
+@using SecureServices.Shared.Protos
+@inject StudentRecordService.StudentRecordServiceClient Client
+
 
 <h1>Student Records Stream</h1>
 <p><em>This page consumes the StudentRecordService server streaming RPC.</em></p>
@@ -11,6 +15,24 @@
 
 @code {
     // TODO: Implement the stream page. Requirements: Step 7 on your service page (Lab-02-Service-Student-Record.md).
+    private string building = "";
+    private readonly List<StudentRecordResponse> rows = new();
+    private bool streaming;
+    private bool finished;
+    private string? error;
+    private CancellationTokenSource? cts;
 
+    private async Task StartAsync()
+    {
+        cts?.Dispose();
+        cts = new CancellationTokenSource();
+        var token = cts.Token;
+
+        rows.Clear();
+        error = null;
+        finished = false;
+        streaming = true;
+        
+    }
     public void Dispose() { }
 }
