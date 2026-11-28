@@ -46,10 +46,34 @@
             }
             finished = true;
         }
-        catch
+        catch (OperationCanceledException)
         {
-            
+
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled)
+        {
+
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated)
+        {
+            error = "You are not signed in, or your token has expired.";
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.PermissionDenied)
+        {
+            error = "You do not have access to Student Records.";
+        }
+        catch (RpcException ex)
+        {
+            error = string.IsNullOrEmpty(ex.Status.Detail) ? ex.Message : ex.Status.Detail;
+        }
+        finally
+        {
+            streaming = false;
         }
     }
+
+
+
     public void Dispose() { }
-}
+    }
+
