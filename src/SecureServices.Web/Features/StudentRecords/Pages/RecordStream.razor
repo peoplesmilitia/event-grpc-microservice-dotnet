@@ -1,16 +1,126 @@
+@attribute [Authorize]
 @page "/record-stream"
 @using Grpc.Core
 @implements IDisposable
+@using SecureServices.Shared.Protos
+@inject StudentRecordService.StudentRecordServiceClient Client
+
 
 <h1>Student Records Stream</h1>
 <p><em>This page consumes the StudentRecordService server streaming RPC.</em></p>
-
-<div class="todo-stub">
-    <p>TODO: Build this page. Requirements: Step 7 on your service page (Lab-02-Service-Student-Record.md).</p>
+<div class="mb-3">
+    <label for="building" class="form-label">Student Id</label>
+    <input id="building" class="form-control" @bind="studentId" />
 </div>
 
-@code {
-    // TODO: Implement the stream page. Requirements: Step 7 on your service page (Lab-02-Service-Student-Record.md).
+<button class="btn btn-primary" @onclick="StartAsync" disabled="@streaming">Start</button>
+<button class="btn btn-secondary" @onclick="Stop" disabled="@(!streaming)">Stop</button>
 
-    public void Dispose() { }
+@if (streaming)
+{
+    <p>Streaming Records for Student: @studentId</p>
 }
+@if (error is not null)
+{
+    <p class="text-danger">@error</p>
+}
+else if (finished && rows.Count == 0)
+{
+    <p>No records match the Student ID.</p>
+}
+
+@if (rows.Count > 0)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Course</th>
+                <th>Semester</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var record in rows)
+            {
+                <tr>
+                    <td>@record.StudentId</td>
+                    <td>@record.CourseCode</td>
+                    <td>@record.Semester</td>
+                    <td>@record.Grade</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    
+    <a href="/records">Back to Student Records list</a>
+}
+
+    @code {
+    // TODO: Implement the stream page. Requirements: Step 7 on your service page (Lab-02-Service-Student-Record.md).
+    private string studentId = "";
+    private readonly List<StudentRecordResponse> rows = new();
+    private bool streaming;
+    private bool finished;
+    private string? error;
+    private CancellationTokenSource? cts;
+
+    private async Task StartAsync()
+    {
+        cts?.Dispose();
+        cts = new CancellationTokenSource();
+        var token = cts.Token;
+
+        rows.Clear();
+        error = null;
+        finished = false;
+        streaming = true;
+
+        try
+        {
+            using var call = Client.StreamStudentRecords(
+                new StreamStudentRecordsRequest { StudentId = studentId },
+                cancellationToken: token
+            );
+            await foreach (var record in call.ResponseStream.ReadAllAsync(token))
+            {
+                rows.Add(record);
+                StateHasChanged();
+            }
+            finished = true;
+        }
+        catch (OperationCanceledException)
+        {
+
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled)
+        {
+
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated)
+        {
+            error = "You are not signed in, or your token has expired.";
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.PermissionDenied)
+        {
+            error = "You do not have access to Student Records.";
+        }
+        catch (RpcException ex)
+        {
+            error = string.IsNullOrEmpty(ex.Status.Detail) ? ex.Message : ex.Status.Detail;
+        }
+        finally
+        {
+            streaming = false;
+        }
+    }
+
+    private void Stop() => cts?.Cancel();
+
+    public void Dispose()
+    {
+        cts?.Cancel();
+        cts?.Dispose();
+    }
+}
+

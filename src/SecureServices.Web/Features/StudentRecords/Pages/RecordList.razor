@@ -1,3 +1,6 @@
+@using SecureServices.Shared.Protos
+@using Grpc.Core
+@attribute [Authorize]
 @page "/records"
 
 <h1>Student Records</h1>
@@ -5,11 +8,83 @@
 
 @* Pre-built: the Find by Id box (rubric rows B2 and C2). Keep this line. *@
 <RecordFindById />
-
-<div class="todo-stub">
-    <p>TODO: Build this page. Requirements: Step 6 on your service page (Lab-02-Service-Student-Record.md).</p>
-</div>
-
+@if (isLoading)
+{
+    <p>Loading...</p>
+}
+else if (isError)
+{
+    <p>@errorMessage </p>
+}
+else if (studentRecords.Count <= 0)
+{
+    <p>No Student Records in this table.</p>
+}
+else
+{
+    <table>
+        <tr>
+            <th>StudentId</th>
+            <th>CourseCode</th>
+            <th>Semester</th>
+            <th>Grade</th>
+            <th>Status</th>
+            <th>EnrolledAt</th>
+        </tr>
+        @foreach (var record in studentRecords)
+        {
+            <tr>
+                <td>@record.StudentId</td>
+                <td>@record.CourseCode</td>
+                <td>@record.Semester</td>
+                <td>@record.Grade</td>
+                <td>@record.Status</td>
+                <td>@record.EnrolledAt</td>
+            </tr>
+        }
+        </table>
+}
+<a href="/record-stream">View Student Records Stream</a>
 @code {
     // TODO: Implement the list page. Requirements: Step 6 on your service page (Lab-02-Service-Student-Record.md).
+
+    private List<StudentRecordResponse> studentRecords { get; set; } = new();
+    private bool isLoading { get; set; } = true;
+    private bool isError { get; set; } = false;
+    private string? errorMessage { get; set; }
+    private string? statusCode { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            for (int id = 1; id < 8; id++)
+            {
+                var response = await StudentRecordServiceClient.GetStudentRecordAsync(new GetStudentRecordRequest { Id = id });
+                studentRecords.Add(response);
+            }
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated)
+        {
+            isError = true;
+            errorMessage = "You are not signed in, or your sign-in has expired.";
+            statusCode = ex.StatusCode.ToString();
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.PermissionDenied)
+        {
+            isError = true;
+            errorMessage = "You do not have access to Student Records.";
+            statusCode = ex.StatusCode.ToString();
+        }
+        catch
+        {
+            isError = true;
+            errorMessage = "Unknown error! Server may be offline.";
+            statusCode = "Unknown";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
 }
