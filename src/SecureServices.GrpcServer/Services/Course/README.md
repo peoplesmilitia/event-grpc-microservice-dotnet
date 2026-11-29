@@ -17,9 +17,6 @@ It then takes all matching results and puts them into a list. Those values in th
 
 ## Auth handler
 
-*Explain what `CourseAdminHandler` checks before it succeeds, and why it checks that instead of the role
-your menu link uses.*
-
 - ```CourseAdminHandler``` checks if the user is authenticated, as well as whether or not they have the ```courses:manage``` authorization.
 It checks this instead of the menu link's role to simulate best-practices; just because a user is a ```CourseAdmin```, they might not
 necessarily have the ```courses:manage``` permission. The ```CourseAdminHandler``` offers an extra layer of auth handling to the pages.
