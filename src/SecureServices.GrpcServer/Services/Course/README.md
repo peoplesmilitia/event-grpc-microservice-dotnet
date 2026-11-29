@@ -20,14 +20,20 @@ It then takes all matching results and puts them into a list. Those values in th
 *Explain what `CourseAdminHandler` checks before it succeeds, and why it checks that instead of the role
 your menu link uses.*
 
-- ```CourseAdminHandler``` checks if the user is authenticated, as well as whether or not they have the ```courses:manage``` permission.
-- It checks this because 
+- ```CourseAdminHandler``` checks if the user is authenticated, as well as whether or not they have the ```courses:manage``` authorization.
+It checks this instead of the menu link's role to simulate best-practices; just because a user is a ```CourseAdmin```, they might not
+necessarily have the ```courses:manage``` permission. The ```CourseAdminHandler``` offers an extra layer of auth handling to the pages.
 
 ## Error handling
 
 - Callers of ```GetCourse``` can receive ```NotFound```, which happens when the ID passed through the request is not found in the repository.
-- Callers of ```StreamCourses``` can receive ```Cancelled```, which happens when the cancellation token receives a request to cancel the stream.
+The user sees an appropriate error message (not a verbatim exception or status code).
+- Callers of ```StreamCourses``` can receive ```Cancelled```, which happens when the cancellation token receives a request to cancel the stream; the user sees nothing.
 It can also receive ```NotFound```, which happens when the Department passed through the request is not found in the repository.
+The user sees an appropriate error message (not a verbatim exception or status code).
+- Both pages can receive ```Unauthenticated``` and ```PermissionDenied```, which happen when the user is not signed in
+or when they have the incorrect role, respectively. The user sees appropriate messages for each case.
+- The error messages are handled with the ```ShowError``` helper function in each page's ```@code``` block.
 
 For both pages, an error message shows at the bottom of the page, whose text corresponds to the caught exception's ```StatusCode``` and message.
 
