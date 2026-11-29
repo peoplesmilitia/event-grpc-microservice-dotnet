@@ -18,11 +18,7 @@ else if (isError)
 {
     <p>@errorMessage</p>    
 }
-else if (courses.Count <= 0)
-{
-    <p>No courses in table.</p>
-}
-else
+else if (courses.Count > 0)
 {
     <table>
         <tr>
@@ -65,6 +61,9 @@ else
     {
         try
         {
+            isError = false;
+            errorMessage = null;
+
             for (int id = 1; id < 8; id++)
             {
                 var response = await CourseServiceClient.GetCourseAsync(new GetCourseRequest { Id = id });
@@ -81,7 +80,11 @@ else
         }
         catch (RpcException ex) when (ex.StatusCode == StatusCode.NotFound)
         {
-            ShowError($"No courses found under the given ID!");
+            ShowError("No courses found under the given ID!");
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.OutOfRange)
+        {
+            ShowError("Given ID must be greater than zero!");
         }
         catch (RpcException ex)
         {
