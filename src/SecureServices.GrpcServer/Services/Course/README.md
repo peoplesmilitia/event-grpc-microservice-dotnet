@@ -18,8 +18,7 @@ It then takes all matching results and puts them into a list. Those values in th
 ## Auth handler
 
 - ```CourseAdminHandler``` checks if the user is authenticated, as well as whether or not they have the ```courses:manage``` authorization.
-It checks this instead of the menu link's role to simulate best-practices; just because a user is a ```CourseAdmin```, they might not
-necessarily have the ```courses:manage``` permission. The ```CourseAdminHandler``` offers an extra layer of auth handling to the pages.
+If this isn't checked, a user could navigate to the Course pages through the search bar in their browser, bypassing auth.
 
 ## Error handling
 
