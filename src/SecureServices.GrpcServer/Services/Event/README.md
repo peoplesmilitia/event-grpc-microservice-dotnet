@@ -1,7 +1,11 @@
-# Event Service — Architecture Notes
-Written by: Aviral Singh Chhachhiya
+# Event Service -- Architecture Notes
 
-This file is yours. Nobody else on the team edits it. Answer each heading in 2 to 4 sentences, about your own code, then delete the prompt text in italics. Step 11 of your service page, Lab 2 — Event Service, explains what each heading needs. It is read with your code, together with your part of the team `README.md`.
+**Written by:** Aviral Singh Chhachhiya
+
+This file is yours. Nobody else on the team edits it. Answer each heading in 2 to 4 sentences,
+about your own code, then delete the prompt text in *italics*. Step 11 of your service page,
+**Lab 2 — Event Service**, explains what each heading needs. It is read with your code,
+together with your part of the team `README.md`.
 
 ## gRPC contract (Get and Stream)
 `GetEvent` searches `EventRepository.Events` using `FirstOrDefault` to return the event matching `request.Id`. `StreamEvents` starts with all events and filters them by `Category` (ignoring upper or lower case) when `request.Category` is not empty. Before sending each item, the loop checks `context.CancellationToken.ThrowIfCancellationRequested()` so the stream stops right away if the user cancels.
