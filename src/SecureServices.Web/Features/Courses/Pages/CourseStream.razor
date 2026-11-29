@@ -50,7 +50,7 @@
 
 @if (isError)
 {
-    <p>@errorMessage - @statusCode</p>
+    <p>@errorMessage</p>
 }
 
 
@@ -72,7 +72,6 @@
             isStreaming = true;
             isError = false;
             errorMessage = null;
-            statusCode = null;
             _cts?.Dispose();
             _cts = new CancellationTokenSource();
             StateHasChanged();
@@ -96,10 +95,22 @@
         {
             // cover the ReadAllAsync cancellation case
         }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated)
+        {
+            ShowError("You are not signed in!");
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.PermissionDenied)
+        {
+            ShowError("You are not authorized to view courses!");
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.NotFound)
+        {
+            ShowError($"No courses found under filter '{courseFilter}'!");
+        }
         catch (RpcException ex)
         {
-            // cover all server-side cases, including auth and permissions
-            ShowError(ex);
+            // catch unknown server-side errors
+            ShowError($"Unknown error! Server may be offline. Status: {ex.Status.Detail}");
         }
         finally
         {
@@ -107,11 +118,10 @@
         }
     }
 
-    private void ShowError(RpcException ex)
+    private void ShowError(string message)
     {
         isError = true;
-        errorMessage = ex.Status.Detail;
-        statusCode = ex.StatusCode.ToString();
+        errorMessage = message;
     }
 
     private void StopStream()

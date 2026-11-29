@@ -30,14 +30,16 @@ public class CourseGrpcService : CourseService.CourseServiceBase
         GetCourseRequest request, ServerCallContext context    
     )
     {
+        if (request.Id <= 0)
+        {
+            throw new RpcException(new Status(StatusCode.OutOfRange, $"ID '{request.Id}' must be greater than zero!"));
+        }
+
         var result = _repository.Courses.FirstOrDefault(c =>  c.Id == request.Id);
 
-        if (result == null || result.Id <= 0)
-        {
-            throw new RpcException(new Status(StatusCode.NotFound, $"Course not found under ID '{request.Id}'!"));
-        }
-        
-        return Task.FromResult(ToMessage(result));
+        return result == null
+            ? throw new RpcException(new Status(StatusCode.NotFound, $"Course not found under ID '{request.Id}'!"))
+            : Task.FromResult(ToMessage(result));
     }
 
     private static CourseResponse ToMessage(Entities.Course course)

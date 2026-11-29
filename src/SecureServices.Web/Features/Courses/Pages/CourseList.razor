@@ -16,13 +16,9 @@
 }
 else if (isError)
 {
-    <p>@errorMessage - @statusCode</p>    
+    <p>@errorMessage</p>    
 }
-else if (courses.Count <= 0)
-{
-    <p>No courses in table.</p>
-}
-else
+else if (courses.Count > 0)
 {
     <table>
         <tr>
@@ -60,22 +56,40 @@ else
     private bool isLoading { get; set; } = true;
     private bool isError { get; set; } = false;
     private string? errorMessage { get; set; }
-    private string? statusCode { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
+            isError = false;
+            errorMessage = null;
+
             for (int id = 1; id < 8; id++)
             {
                 var response = await CourseServiceClient.GetCourseAsync(new GetCourseRequest { Id = id });
                 courses.Add(response);
             }
         }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated)
+        {
+            ShowError("You are not signed in!");
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.PermissionDenied)
+        {
+            ShowError("You are not authorized to view courses!");
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.NotFound)
+        {
+            ShowError("No courses found under the given ID!");
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.OutOfRange)
+        {
+            ShowError("Given ID must be greater than zero!");
+        }
         catch (RpcException ex)
         {
-            // catch all server-side cases, including auth and permissions
-            ShowError(ex);
+            // catch unknown server-side errors
+            ShowError($"Unknown error! The server may be offline. Status: {ex.Status.Detail}");
         }
         finally
         {
@@ -83,10 +97,9 @@ else
         }
     }
 
-    private void ShowError(RpcException ex)
+    private void ShowError(string message)
     {
         isError = true;
-        errorMessage = ex.Status.Detail;
-        statusCode = ex.StatusCode.ToString();
+        errorMessage = message;
     }
 }
