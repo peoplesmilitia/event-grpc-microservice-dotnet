@@ -1,60 +1,60 @@
-﻿    .events-page {
-        max-width: 900px;
-        margin: 1rem auto;
-    }
+﻿.events-page {
+    max-width: 900px;
+    margin: 1rem auto;
+}
 
-    .events-page div {
-        margin-bottom: 0.85rem;
-    }
+.events-page div {
+    margin-bottom: 0.85rem;
+}
 
-    .events-page label {
-        margin-right: 0.5rem;
-    }
+.events-page label {
+    margin-right: 0.5rem;
+}
 
-    .events-page input {
-        padding: 0.4rem 0.6rem;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        margin-right: 0.5rem;
-    }
+.events-page input {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-right: 0.5rem;
+}
 
-    .events-page button {
-        padding: 0.5rem 1.1rem;
-        margin-right: 0.5rem;
-        border: none;
-        border-radius: 4px;
-        background-color: #0d6efd;
-        color: white;
-        cursor: pointer;
-    }
+.events-page button {
+    padding: 0.5rem 1.1rem;
+    margin-right: 0.5rem;
+    border: none;
+    border-radius: 4px;
+    background-color: #0d6efd;
+    color: white;
+    cursor: pointer;
+}
 
-        .events-page button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+.events-page button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
 
-    .events-page table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 1rem;
-    }
+.events-page table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
 
-    .events-page th,
-    .events-page td {
-        padding: 0.5rem;
-        border: 1px solid #ddd;
-        text-align: left;
-    }
+.events-page th,
+.events-page td {
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    text-align: left;
+}
 
-    .events-page th {
-        background-color: #f4f4f4;
-    }
+.events-page th {
+    background-color: #f4f4f4;
+}
 
-    .events-page .error {
-        padding: 0.6rem 0.8rem;
-        margin-top: 0.75rem;
-        border: 1px solid #f5c2c7;
-        border-radius: 4px;
-        background-color: #f8d7da;
-        color: #842029;
-    }
+.events-page .error {
+    padding: 0.6rem 0.8rem;
+    margin-top: 0.75rem;
+    border: 1px solid #f5c2c7;
+    border-radius: 4px;
+    background-color: #f8d7da;
+    color: #842029;
+}
