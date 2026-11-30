@@ -132,7 +132,7 @@ SecureServices/
 | Service | Owner | Auth Policy | Status |
 |---------|-------|-------------|--------|
 | CourseService | Mark | Custom policy (CourseAdmin) | DONE |
-| StudentRecordService | Joao | Custom policy (RecordsAccess) | TODO |
+| StudentRecordService | Joao | Custom policy (RecordsAccess) | DONE |
 | LibraryService | Rafi | Custom policy (LibraryStaff) | TODO |
 | EventService | Aviral | Custom policy (EventOrganizer) | DONE |
 | FacilityService | Aaron | Custom policy (FacilityManager) | DONE |
