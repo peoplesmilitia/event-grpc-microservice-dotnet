@@ -34,7 +34,7 @@ public class StudentRecordGrpcService : StudentRecordService.StudentRecordServic
         if (record is null)
         {
             throw new RpcException(
-                new Status(StatusCode.NotFound, $"Product {request.Id} was not found"));
+                new Status(StatusCode.NotFound, $"Student {request.Id} was not found"));
         }
         Entities.EnrollmentStatus status = record.Status;
         return Task.FromResult(new StudentRecordResponse 
