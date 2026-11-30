@@ -1,4 +1,7 @@
-# Campus Service Hub — Team [Team Name]
+# Campus Service Hub — Team My Campus Academia
+
+<img width="235" height="193" alt="image" src="https://github.com/user-attachments/assets/67e83b48-b58f-4336-9ac9-8d484811ec6e" />
+
 
 > **Everything you need for this lab is in Brightspace.**
 >
@@ -93,11 +96,11 @@ Two things follow from that:
 
 | Student | Service | Auth Type | Server folder |
 |---------|---------|-----------|---------------|
-| [Name] | CourseService | Custom policy (CourseAdmin) | `Services/Course/` |
-| [Name] | StudentRecordService | Custom policy (RecordsAccess) | `Services/StudentRecord/` |
-| [Name] | LibraryService | Custom policy (LibraryStaff) | `Services/Library/` |
-| [Name] | EventService | Custom policy (EventOrganizer) | `Services/Event/` |
-| [Name] | FacilityService | Custom policy (FacilityManager) | `Services/Facility/` |
+| Mark | CourseService | Custom policy (CourseAdmin) | `Services/Course/` |
+| Joao | StudentRecordService | Custom policy (RecordsAccess) | `Services/StudentRecord/` |
+| Rafi | LibraryService | Custom policy (LibraryStaff) | `Services/Library/` |
+| Aviral | EventService | Custom policy (EventOrganizer) | `Services/Event/` |
+| Aaron | FacilityService | Custom policy (FacilityManager) | `Services/Facility/` |
 
 Each service folder also holds a `README.md` for your architecture notes, for example
 `src/SecureServices.GrpcServer/Services/Course/README.md`. It is written by that service's owner
@@ -128,11 +131,11 @@ SecureServices/
 
 | Service | Owner | Auth Policy | Status |
 |---------|-------|-------------|--------|
-| CourseService | Team member 1 | Custom policy (CourseAdmin) | TODO |
-| StudentRecordService | Team member 2 | Custom policy (RecordsAccess) | TODO |
-| LibraryService | Team member 3 | Custom policy (LibraryStaff) | TODO |
-| EventService | Team member 4 | Custom policy (EventOrganizer) | TODO |
-| FacilityService | Team member 5 | Custom policy (FacilityManager) | TODO |
+| CourseService | Mark | Custom policy (CourseAdmin) | DONE |
+| StudentRecordService | Joao | Custom policy (RecordsAccess) | TODO |
+| LibraryService | Rafi | Custom policy (LibraryStaff) | TODO |
+| EventService | Aviral | Custom policy (EventOrganizer) | DONE |
+| FacilityService | Aaron | Custom policy (FacilityManager) | DONE |
 
 ### Data
 
