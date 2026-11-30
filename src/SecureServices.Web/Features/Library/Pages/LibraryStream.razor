@@ -1,16 +1,167 @@
-@page "/library-stream"
+@using SecureServices.Shared.Protos
 @using Grpc.Core
+@attribute [Authorize]
 @implements IDisposable
+@page "/library-stream"
 
 <h1>Library Catalog Stream</h1>
 <p><em>This page consumes the LibraryService server streaming RPC.</em></p>
 
-<div class="todo-stub">
-    <p>TODO: Build this page. Requirements: Step 7 on your service page (Lab-02-Service-Library.md).</p>
-</div>
+<label for="category">Search by Category</label>
+<br />
+<input id="category"
+       @bind="categoryFilter"
+       placeholder="Category..."
+       disabled="@isStreaming" />
+
+<button @onclick="LoadStreamAsync" disabled="@isStreaming">
+    @(isStreaming ? "Streaming..." : "Start")
+</button>
+
+<button @onclick="StopStream" disabled="@(!isStreaming)">
+    Stop
+</button>
+
+@if (books.Count > 0)
+{
+    <table>
+        <thead>
+            <tr>
+                <th>ISBN</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Available Copies</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var book in books)
+            {
+                <tr>
+                    <td>@book.Isbn</td>
+                    <td>@book.Title</td>
+                    <td>@book.Author</td>
+                    <td>@book.Category</td>
+                    <td>@book.AvailableCopies of @book.TotalCopies</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (isStreaming)
+{
+    <p>Receiving books...</p>
+}
+else if (hasCompleted && books.Count == 0)
+{
+    <p>No books found matching the selected category.</p>
+}
+
+@if (isError)
+{
+    <p class="text-danger">@errorMessage</p>
+}
 
 @code {
-    // TODO: Implement the stream page. Requirements: Step 7 on your service page (Lab-02-Service-Library.md).
+    private List<BookResponse> books { get; set; } = new();
+    private string? categoryFilter { get; set; } = "";
+    private bool isStreaming { get; set; } = false;
+    private bool isError { get; set; } = false;
+    private bool hasCompleted { get; set; } = false;
+    private string? errorMessage { get; set; }
 
-    public void Dispose() { }
+    private CancellationTokenSource? _cts;
+    private bool _disposed = false;
+
+    private async Task LoadStreamAsync()
+    {
+        if (_disposed)
+            return;
+
+        books.Clear();
+        isStreaming = true;
+        isError = false;
+        hasCompleted = false;
+        errorMessage = null;
+
+        var cts = new CancellationTokenSource();
+        _cts = cts;
+
+        try
+        {
+            using var call = LibraryServiceClient.StreamBooks(
+                new StreamBooksRequest
+                {
+                    Category = categoryFilter ?? ""
+                },
+                cancellationToken: cts.Token);
+
+            await foreach (var book in call.ResponseStream.ReadAllAsync(cts.Token))
+            {
+                books.Add(book);
+
+                if (!_disposed)
+                {
+                    await InvokeAsync(StateHasChanged);
+                }
+            }
+
+            hasCompleted = true;
+        }
+        catch (RpcException ex) when (
+            ex.StatusCode == StatusCode.Cancelled &&
+            cts.IsCancellationRequested)
+        {
+
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated)
+        {
+            ShowError("You are not signed in, or your sign-in has expired.");
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.PermissionDenied)
+        {
+            ShowError("You do not have access to the library catalog.");
+        }
+        catch (RpcException)
+        {
+            ShowError("Unable to retrieve books from the library.");
+        }
+        catch
+        {
+            ShowError("An unexpected error occurred while streaming books.");
+        }
+        finally
+        {
+            isStreaming = false;
+
+            if (ReferenceEquals(_cts, cts))
+            {
+                _cts = null;
+            }
+
+            cts.Dispose();
+        }
+    }
+
+    private void ShowError(string message)
+    {
+        isError = true;
+        errorMessage = message;
+    }
+
+    private void StopStream()
+    {
+        _cts?.Cancel();
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _cts?.Cancel();
+    }
 }
