@@ -54,6 +54,22 @@ namespace SecureServices.StudentTests.StudentRecords
             //Assert
             Assert.Equal(repository.StudentRecords.Count, streamWriter.Messages.Count);
         }
+        [Fact]
+        public async Task StreamStudentRecords_WithStudentIdFilter_WritesOnlyMatchingRows()
+        {
+            var repository = new StudentRecordRepository();
+            var service = new StudentRecordGrpcService(repository);
+            var context = TestHelpers.CreateMockCallContext();
+            var request = new StreamStudentRecordsRequest { StudentId = "user-001" };
+            var streamWriter = new TestServerStreamWriter<StudentRecordResponse>();
+
+            var filterRepo = repository.StudentRecords.Where(u => u.StudentId == request.StudentId);
+            //Act
+            await service.StreamStudentRecords(request, streamWriter, context);
+
+            //Assert
+            Assert.Equal(filterRepo.Count(), streamWriter.Messages.Count);
+        }
     }
 }
  
