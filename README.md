@@ -128,11 +128,11 @@ SecureServices/
 
 | Service | Owner | Auth Policy | Status |
 |---------|-------|-------------|--------|
-| CourseService | Mark | Custom policy (CourseAdmin) | TODO |
+| CourseService | Mark | Custom policy (CourseAdmin) | DONE |
 | StudentRecordService | Joao | Custom policy (RecordsAccess) | TODO |
 | LibraryService | Rafi | Custom policy (LibraryStaff) | TODO |
-| EventService | Aviral | Custom policy (EventOrganizer) | TODO |
-| FacilityService | Aaron | Custom policy (FacilityManager) | TODO |
+| EventService | Aviral | Custom policy (EventOrganizer) | DONE |
+| FacilityService | Aaron | Custom policy (FacilityManager) | DONE |
 
 ### Data
 
