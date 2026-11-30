@@ -10,8 +10,9 @@
         <AuthorizeView Roles="CourseAdmin">
             <li><NavLink href="/courses">Courses</NavLink></li>
         </AuthorizeView>
-        <li><NavLink href="/records">Student Records</NavLink></li>
+        <AuthorizeView Roles="LibraryStaff">
         <li><NavLink href="/library">Library</NavLink></li>
+        </AuthorizeView>
         <AuthorizeView Roles="EventOrganizer">
             <li><NavLink href="/events">Events</NavLink></li>
         </AuthorizeView>
