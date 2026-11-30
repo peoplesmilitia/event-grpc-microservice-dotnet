@@ -38,6 +38,22 @@ namespace SecureServices.StudentTests.StudentRecords
             // Assert
             Assert.Equal(StatusCode.NotFound, ex.StatusCode);
         }
+        [Fact]
+        public async Task StreamStudentRecords_WithNoFilter_WritesEverySeededRow()
+        {
+            //Arrange
+            var repository = new StudentRecordRepository();
+            var service = new StudentRecordGrpcService(repository);
+            var context = TestHelpers.CreateMockCallContext();
+            var request = new StreamStudentRecordsRequest { };
+            var streamWriter = new TestServerStreamWriter<StudentRecordResponse>();
+
+            //Act
+            await service.StreamStudentRecords(request, streamWriter, context);
+
+            //Assert
+            Assert.Equal(repository.StudentRecords.Count, streamWriter.Messages.Count);
+        }
     }
 }
  
