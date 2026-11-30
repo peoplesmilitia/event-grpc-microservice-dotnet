@@ -54,7 +54,7 @@ public class StudentRecordGrpcService : StudentRecordService.StudentRecordServic
         IServerStreamWriter<StudentRecordResponse> responseStream,
         ServerCallContext context )
     {
-        var records = _repository.StudentRecords.Where(r => string.IsNullOrEmpty(r.StudentId) || r.StudentId == request.StudentId);
+        var records = _repository.StudentRecords.Where(r => string.IsNullOrEmpty(request.StudentId) || r.StudentId == request.StudentId);
         try
         {
 
