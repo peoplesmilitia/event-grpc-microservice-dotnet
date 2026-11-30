@@ -1,4 +1,4 @@
-# Campus Service Hub — Team [Team Name]
+# Campus Service Hub — Team My Campus Academia
 
 > **Everything you need for this lab is in Brightspace.**
 >
