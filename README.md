@@ -1,5 +1,8 @@
 # Campus Service Hub — Team My Campus Academia
 
+<img width="235" height="193" alt="image" src="https://github.com/user-attachments/assets/67e83b48-b58f-4336-9ac9-8d484811ec6e" />
+
+
 > **Everything you need for this lab is in Brightspace.**
 >
 > This repo is your team's working copy — the code, not the assignment. The full
