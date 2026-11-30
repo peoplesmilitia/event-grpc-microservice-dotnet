@@ -22,6 +22,22 @@ namespace SecureServices.StudentTests.StudentRecords
             var result =  await service.GetStudentRecord(request, context);
             Assert.Equal(1, result.Id);
         }
+        [Fact]
+        public async Task GetStudentRecord_WithNonExistentId_ThrowsNotFound()
+        {
+            // Arrange
+            var repository = new StudentRecordRepository();
+            var service = new StudentRecordGrpcService(repository);
+            var context = TestHelpers.CreateMockCallContext();
+            var request = new GetStudentRecordRequest { Id = 99999 };
+
+            // Act
+            var ex = await Assert.ThrowsAsync<RpcException>(
+                () => service.GetStudentRecord(request, context));
+
+            // Assert
+            Assert.Equal(StatusCode.NotFound, ex.StatusCode);
+        }
     }
 }
  
