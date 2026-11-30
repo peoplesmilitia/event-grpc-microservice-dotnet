@@ -1,4 +1,7 @@
+@using SecureServices.Shared.Protos;
+@using Grpc.Core;
 @page "/library"
+@attribute [Authorize]
 
 <h1>Library Catalog</h1>
 <p><em>This page consumes the LibraryService gRPC unary RPC.</em></p>
@@ -6,10 +9,80 @@
 @* Pre-built: the Find by Id box (rubric rows B2 and C2). Keep this line. *@
 <LibraryFindById />
 
-<div class="todo-stub">
-    <p>TODO: Build this page. Requirements: Step 6 on your service page (Lab-02-Service-Library.md).</p>
-</div>
+@if (isLoading)
+{
+    <p>Loading library books...</p>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p class="text-danger">@errorMessage</p>
+}
+else if (books.Count == 0)
+{
+    <p>No books were found in the library.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ISBN</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Available Copies</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var book in books)
+            {
+                <tr>
+                    <td>@book.Isbn</td>
+                    <td>@book.Title</td>
+                    <td>@book.Author</td>
+                    <td>@book.AvailableCopies of @book.TotalCopies</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
 
 @code {
-    // TODO: Implement the list page. Requirements: Step 6 on your service page (Lab-02-Service-Library.md).
+    private List<BookResponse> books = new();
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            for (int id = 1; id <= 7; id++)
+            {
+                var response = await LibraryServiceClient.GetBookAsync(
+                    new GetBookRequest { Id = id });
+
+                books.Add(response);
+            }
+        }
+        catch (RpcException ex)
+        {
+            errorMessage = ex.StatusCode switch
+            {
+                StatusCode.Unauthenticated =>
+                    "You are not signed in, or your sign-in has expired.",
+
+                StatusCode.PermissionDenied =>
+                    "You do not have access to the library catalog.",
+
+                _ => "Unable to load the library catalog."
+            };
+        }
+        catch
+        {
+            errorMessage = "An unexpected error occurred while loading the library catalog.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
 }
