@@ -1,16 +1,137 @@
-@page "/course-stream"
-@using Grpc.Core
+@using SecureServices.Shared.Protos;
+@using Grpc.Core;
+@attribute [Authorize]
 @implements IDisposable
+@page "/course-stream"
 
 <h1>Course Catalog Stream</h1>
 <p><em>This page consumes the CourseService server streaming RPC.</em></p>
 
-<div class="todo-stub">
-    <p>TODO: Build this page. Requirements: Step 7 on your service page (Lab-02-Service-Course.md).</p>
-</div>
+<label for="department">Search by Department</label> <br />
+<input id="department" @bind="courseFilter" placeholder="Department..." disabled="@isStreaming" />
+
+<button @onclick="LoadStreamAsync" disabled="@isStreaming">
+    @(isStreaming ? "Streaming..." : "Stream Courses")
+</button>
+
+<button @onclick="StopStream" disabled="@(!isStreaming)">
+    Stop
+</button>
+
+@if (courses.Count > 0)
+{    
+<table>
+    <tr>
+        <th>Code</th>
+        <th>Title</th>
+        <th>Description</th>
+        <th>Department</th>
+        <th>Credits</th>
+        <th>Max Enrollment</th>
+    </tr>
+    @foreach (var course in courses)
+    {
+        <tr>
+            <td>@course.Code</td>
+            <td>@course.Title</td>
+            <td>@course.Description</td>
+            <td>@course.Department</td>
+            <td>@course.Credits</td>
+            <td>@course.MaxEnrollment</td>
+        </tr>
+    }
+</table>
+}
+
+@if (isStreaming)
+{
+    <p>Receiving courses...</p>
+}
+
+@if (isError)
+{
+    <p>@errorMessage</p>
+}
+
 
 @code {
     // TODO: Implement the stream page. Requirements: Step 7 on your service page (Lab-02-Service-Course.md).
+    private List<CourseResponse> courses { get; set; } = new();
+    private string? courseFilter { get; set; } = "";
+    private bool isStreaming { get; set; } = false;
+    private bool isError { get; set; } = false;
+    private string? errorMessage { get; set; }
+    private string? statusCode { get; set; }
+    private CancellationTokenSource? _cts;
 
-    public void Dispose() { }
+    private async Task LoadStreamAsync()
+    {
+        try
+        {
+            courses.Clear();
+            isStreaming = true;
+            isError = false;
+            errorMessage = null;
+            _cts?.Dispose();
+            _cts = new CancellationTokenSource();
+            StateHasChanged();
+
+            using var call = CourseServiceClient.StreamCourses(
+            new StreamCoursesRequest{ Department = courseFilter },
+            cancellationToken: _cts.Token);
+
+            await foreach (var course in call.ResponseStream.ReadAllAsync(_cts.Token))
+            {
+                courses.Add(course);
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled
+            && _cts?.IsCancellationRequested == true)
+        {
+            // cover the RpcException cancellation case
+        }
+        catch (OperationCanceledException) when (_cts?.IsCancellationRequested == true)
+        {
+            // cover the ReadAllAsync cancellation case
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated)
+        {
+            ShowError("You are not signed in!");
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.PermissionDenied)
+        {
+            ShowError("You are not authorized to view courses!");
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.NotFound)
+        {
+            ShowError($"No courses found under filter '{courseFilter}'!");
+        }
+        catch (RpcException ex)
+        {
+            // catch unknown server-side errors
+            ShowError($"Unknown error! Server may be offline. Status: {ex.Status.Detail}");
+        }
+        finally
+        {
+            isStreaming = false;
+        }
+    }
+
+    private void ShowError(string message)
+    {
+        isError = true;
+        errorMessage = message;
+    }
+
+    private void StopStream()
+    {
+        _cts?.Cancel();
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
 }

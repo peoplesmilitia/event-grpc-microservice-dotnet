@@ -13,6 +13,11 @@ public class LibraryStaffHandler : AuthorizationHandler<LibraryStaffRequirement>
         LibraryStaffRequirement requirement)
     {
         // TODO: Implement LibraryStaffHandler. Requirements: Step 4 on your service page (Lab-02-Service-Library.md).
+        if (context.User.Identity?.IsAuthenticated == true &&
+            context.User.HasClaim("permissions", "library:manage"))
+        {
+            context.Succeed(requirement);
+        }
 
         return Task.CompletedTask;
     }

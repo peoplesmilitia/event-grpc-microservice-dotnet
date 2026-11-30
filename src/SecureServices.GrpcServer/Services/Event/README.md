@@ -1,6 +1,6 @@
 # Event Service -- Architecture Notes
 
-**Written by:** [Your name]
+**Written by:** Aviral Singh Chhachhiya
 
 This file is yours. Nobody else on the team edits it. Answer each heading in 2 to 4 sentences,
 about your own code, then delete the prompt text in *italics*. Step 11 of your service page,
@@ -8,20 +8,13 @@ about your own code, then delete the prompt text in *italics*. Step 11 of your s
 together with your part of the team `README.md`.
 
 ## gRPC contract (Get and Stream)
-
-*Explain how `GetEvent` finds the event it returns. Then explain how `StreamEvents` applies the
-`category` filter, and what your method does when the caller cancels the stream.*
+`GetEvent` searches `EventRepository.Events` using `FirstOrDefault` to return the event matching `request.Id`. `StreamEvents` starts with all events and filters them by `Category` (ignoring upper or lower case) when `request.Category` is not empty. Before sending each item, the loop checks `context.CancellationToken.ThrowIfCancellationRequested()` so the stream stops right away if the user cancels.
 
 ## Auth handler
-
-*Explain what `EventOrganizerHandler` checks before it succeeds, and why it checks that instead of the role
-your menu link uses.*
+`EventOrganizerHandler` checks that the user is signed in and has the `events:manage` permission claim before calling `context.Succeed(requirement)`. It checks this directly on the server rather than relying on the navigation link's role check because hiding a link only changes the menu, and someone could still open the URL or call the service directly.
 
 ## Error handling
-
-*Name each `StatusCode` a caller of your service can receive, and when each one happens. Say what
-your pages show the user for each.*
+Callers can get `StatusCode.NotFound` if an event ID does not exist, `StatusCode.Unauthenticated` if they are not signed in, `StatusCode.PermissionDenied` if they lack the `EventOrganizer` permission, and `StatusCode.Cancelled` if they stop a stream early. On `/events`, the Find by Id box displays a not-found message for missing IDs while the table loop skips them, and `Unauthenticated` or `PermissionDenied` shows a message explaining they need to sign in or lack access. On `/event-stream`, `Unauthenticated` or `PermissionDenied` stops the stream with those same clear messages, while `Cancelled` ends the stream cleanly without showing an error.
 
 ## One decision
-
-*Describe one choice you made and one alternative you rejected, with the reason.*
+I chose to match `Category` in `StreamEvents` without caring about upper or lower case (`StringComparison.OrdinalIgnoreCase`). I avoided an exact case-sensitive match because typing `technology` instead of `Technology` in the filter box would show zero results even when matching events exist.
