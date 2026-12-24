@@ -4,6 +4,29 @@
 
 A distributed microservices solution built with .NET 10, gRPC, Blazor Server, and OpenID Connect (OIDC). Five independent vertical-slice services run behind a shared gRPC server with custom policy-based JWT authorization, consumed by a Blazor Server frontend.
 
+## Screenshots
+
+### OpenID Connect (OIDC) Sign-In
+Authentication through the CampusHub AuthServer using the `event-organizer@sdev2351.local` role account.
+
+<p align="center">
+  <img src="screenshots/Login_OIDC.png" alt="CampusHub AuthServer OIDC Sign-In" width="800" />
+</p>
+
+### Campus Events (Unary RPC)
+Blazor Server view consuming the `EventService` unary gRPC RPC to list campus events and look up events by ID.
+
+<p align="center">
+  <img src="screenshots/Events_Unary.png" alt="Campus Events Unary RPC Page" width="800" />
+</p>
+
+### Campus Events Stream *(My Contribution)*
+Real-time server-streaming gRPC RPC view with category filtering and start/stop stream controls.
+
+<p align="center">
+  <img src="screenshots/Events_Stream.png" alt="Campus Events Stream Page" width="800" />
+</p>
+
 ## Services
 | Service | Auth Policy | Server Folder | Description |
 | :--- | :--- | :--- | :--- |
@@ -14,16 +37,16 @@ A distributed microservices solution built with .NET 10, gRPC, Blazor Server, an
 | **FacilityService** | Custom policy (`FacilityManager`) | `Services/Facility/` | Manages campus rooms and facilities |
 
 ## My Contributions
-* Implemented the **EventService** vertical slice (`Services/Event/`), including the gRPC service contract, server implementation, custom `EventOrganizer` authorization handler, and Blazor client integration.
-* Wrote unit and integration tests covering authorization and RPC behavior in `tests/SecureServices.StudentTests/`.
-* Collaborated using a short-lived branch-per-task workflow (`feature/`, `test/`), pull request reviews, and GitHub Actions CI.
+- Implemented the **EventService** vertical slice (`Services/Event/`), including the gRPC service contract, server implementation, custom `EventOrganizer` authorization handler, and Blazor client integration.
+- Wrote unit and integration tests covering authorization and RPC behavior in `tests/SecureServices.StudentTests/`.
+- Collaborated using a short-lived branch-per-task workflow (`feature/`, `test/`), pull request reviews, and GitHub Actions CI.
 
 ## Architecture
 Each service follows a vertical slice pattern:
-* **`Protos/`** — gRPC service contracts (`.proto` files)
-* **`Services/`** — gRPC server implementations
-* **`Features/`** — Blazor client pages consuming each service
-* **`Authorization/`** — Custom authorization handlers for policy-based access control
+- **`Protos/`** — gRPC service contracts (`.proto` files)
+- **`Services/`** — gRPC server implementations
+- **`Features/`** — Blazor client pages consuming each service
+- **`Authorization/`** — Custom authorization handlers for policy-based access control
 
 ### Project Structure
 ```text
@@ -40,15 +63,15 @@ SecureServices/
 ## Setup
 
 ### Prerequisites
-* .NET 10 SDK
-* **CampusHub AuthServer** (see [AUTHSERVER-SETUP-GUIDE.md](AUTHSERVER-SETUP-GUIDE.md))
+- .NET 10 SDK
+- **CampusHub AuthServer** (see [AUTHSERVER-SETUP-GUIDE.md](AUTHSERVER-SETUP-GUIDE.md))
 
 No database setup is required—each service reads from an in-memory repository in `src/SecureServices.GrpcServer/Data/` holding 35 seeded rows total:
-* `CourseRepository.Courses` — 7 records
-* `StudentRecordRepository.StudentRecords` — 8 records
-* `BookRepository.Books` — 7 records
-* `EventRepository.Events` — 6 records
-* `FacilityRepository.Facilities` — 7 records
+- `CourseRepository.Courses` — 7 records
+- `StudentRecordRepository.StudentRecords` — 8 records
+- `BookRepository.Books` — 7 records
+- `EventRepository.Events` — 6 records
+- `FacilityRepository.Facilities` — 7 records
 
 ### Getting Started
 1. Clone the repository and restore packages:
@@ -80,7 +103,7 @@ No database setup is required—each service reads from an in-memory repository 
 
 ## Running Tests
 Open **Test Explorer** in Visual Studio (`Test > Test Explorer`, or `Ctrl+E, T`). The solution includes two test projects:
-* **`SecureServices.Tests`** — Integration tests organized by service namespace.
-* **`SecureServices.StudentTests`** — Team-authored unit and authorization tests.
+- **`SecureServices.Tests`** — Integration tests organized by service namespace.
+- **`SecureServices.StudentTests`** — Team-authored unit and authorization tests.
 
 GitHub Actions CI automatically runs the full test suite on pushes to `main` and `feature/` branches, as well as on all pull requests into `main`.
