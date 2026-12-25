@@ -41,6 +41,17 @@ Real-time server-streaming gRPC RPC view with category filtering and start/stop 
 - Wrote unit and integration tests covering authorization and RPC behavior in `tests/SecureServices.StudentTests/`.
 - Collaborated using a short-lived branch-per-task workflow (`feature/`, `test/`), pull request reviews, and GitHub Actions CI.
 
+## Team & Collaboration
+Built collaboratively by **Team My Campus Academia** (team of 5) using a vertical-slice architecture, short-lived branch-per-task workflows (`feature/`, `test/`), peer pull request reviews, and GitHub Actions CI.
+
+| Team Member | Service | Auth Policy | Server Folder | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **Aviral** *(Me)* | **EventService** | Custom policy (`EventOrganizer`) | `Services/Event/` | Done |
+| Mark | CourseService | Custom policy (`CourseAdmin`) | `Services/Course/` | Done |
+| Joao | StudentRecordService | Custom policy (`RecordsAccess`) | `Services/StudentRecord/` | Done |
+| Rafi | LibraryService | Custom policy (`LibraryStaff`) | `Services/Library/` | In Progress |
+| Aaron | FacilityService | Custom policy (`FacilityManager`) | `Services/Facility/` | Done |
+
 ## Architecture
 Each service follows a vertical slice pattern:
 - **`Protos/`** — gRPC service contracts (`.proto` files)
