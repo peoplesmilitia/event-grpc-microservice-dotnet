@@ -84,21 +84,22 @@ No database setup is required—each service reads from an in-memory repository 
 - `EventRepository.Events` — 6 records
 - `FacilityRepository.Facilities` — 7 records
 
-### Getting Started
+## Getting Started
+
 1. Clone the repository and restore packages:
    ```bash
-   git clone <repo-url>
+   git clone [https://github.com/peoplesmilitia/event-grpc-microservice-dotnet.git](https://github.com/peoplesmilitia/event-grpc-microservice-dotnet.git)
    dotnet restore
    ```
-2. Start the **CampusHub AuthServer** in a separate terminal (keep the AuthServer folder **outside** this repository so client secrets are never committed):
+2. Start the CampusHub AuthServer in a separate terminal (keep the AuthServer folder outside this repository so client secrets are never committed):
    ```bash
    cd CampusHub-AuthServer
    dotnet run --project src/CampusHub.AuthServer --urls https://localhost:7300
    ```
-3. Configure the client secret once per machine:
+3. Configure the client secret once per machine (replace with the matching secret configured in your AuthServer):
    ```bash
    cd src/SecureServices.Web
-   dotnet user-secrets set "Oidc:ClientSecret" "lab2-secret"
+   dotnet user-secrets set "Oidc:ClientSecret" "<your-client-secret>"
    ```
 4. Run the gRPC server:
    ```bash
@@ -111,7 +112,7 @@ No database setup is required—each service reads from an in-memory repository 
    ```
    *(On Windows, you can also run `Start-Web.cmd` from the repo root.)*
 6. Open `https://localhost:5001`.
-
+   
 ## Running Tests
 Open **Test Explorer** in Visual Studio (`Test > Test Explorer`, or `Ctrl+E, T`). The solution includes two test projects:
 - **`SecureServices.Tests`** — Integration tests organized by service namespace.
